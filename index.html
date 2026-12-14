@@ -562,6 +562,58 @@
           marker.style.transform = 'translateX(-50%)';
       }
 
+			// Touch handling for sliders: tap or drag anywhere on the track, and keep
+			// working while other fingers are granulating. Desktop uses native behavior.
+			function setupSliderTouch(slider){
+					var activeId = null;   // the touch currently controlling this slider
+
+					function findTouch(list){
+							for(var i = 0; i < list.length; i++){
+									if(list[i].identifier === activeId) return list[i];
+							}
+							return null;
+					}
+
+					function setFromTouch(t){
+							var rect = slider.getBoundingClientRect();
+							var thumbHalf = 12.5;
+							var ratio;
+
+							if(rect.height > rect.width){
+									// Rotated -90° on narrow screens: minimum is at the bottom
+									ratio = (rect.bottom - thumbHalf - t.clientY) / (rect.height - thumbHalf * 2);
+							} else {
+									ratio = (t.clientX - rect.left - thumbHalf) / (rect.width - thumbHalf * 2);
+							}
+							ratio = clamp(ratio, 0, 1);
+
+							var min = parseFloat(slider.min);
+							var max = parseFloat(slider.max);
+							slider.value = min + ratio * (max - min);   // the browser snaps to `step`
+							slider.dispatchEvent(new Event('input'));   // runs the existing oninput handler
+					}
+
+					slider.addEventListener('touchstart', function(e){
+							e.preventDefault();   // take over from the native slider
+							if(activeId !== null) return;
+							var t = e.changedTouches[0];
+							activeId = t.identifier;
+							setFromTouch(t);
+					}, { passive: false });
+
+					slider.addEventListener('touchmove', function(e){
+							e.preventDefault();
+							var t = findTouch(e.changedTouches);
+							if(t) setFromTouch(t);
+					}, { passive: false });
+
+					function release(e){
+							if(findTouch(e.changedTouches)) activeId = null;
+					}
+					slider.addEventListener('touchend', release, false);
+					slider.addEventListener('touchcancel', release, false);
+			}
+
       // ---------- Modes ----------
 
       // mode: 'add', 'move', 'duplicate', 'delete', or null for none
@@ -828,6 +880,10 @@
               e.preventDefault();
               toggleParamScope();
           });
+					
+					SLIDER_IDS.forEach(function(id){
+    				setupSliderTouch(document.getElementById(id));
+					});
 
           animate();
       }
