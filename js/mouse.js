@@ -1,204 +1,257 @@
-function onMouseDown(event){
-    if(!isTouchInterface){
-        
-        document.getElementById('globalContainer').style.pointerEvents = 'none';
+// mouse.js
+// Uses globals from index.html: scene, camera, context, mousePressed, isTouchInterface,
+// addMode, moveMode, duplicateMode, deleteMode, localMode, sliderOwner,
+// lastInteractedWave, previouslyIntersectedParents, draggedObject, data
+// Uses helpers from touch.js: getTrainSpread, ensureAudioRunning, removeTrain
 
-        mousePressed = true;
+var interactionOffset = null;
 
-        let scaledPointer = getScaledPointer(event);
+var mouseState = {
+    voices: {},       // keyed by uuid + '_' + stableIndex, same scheme as touch
+    highlighted: []   // { block, spread } painted on the last move
+};
 
-        // Set local scope owner on click
-        if(localMode){
-            var raycaster = new THREE.Raycaster();
-            raycaster.setFromCamera(scaledPointer, camera);
-            var intersects = raycaster.intersectObjects(scene.children, true);
-            for(var i = 0; i < intersects.length; i++){
-                if(intersects[i].object.parent.buffer){
-                    lastInteractedWave = intersects[i].object.parent;
-                    sliderOwner = lastInteractedWave;
-                    loadParamsToSliders(sliderOwner.params);
-                    break;
-                }
+// Helpers
+
+// All train blocks under the pointer (ignores grid, floor, etc.)
+function raycastTrainBlocks(scaledPointer){
+    var raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(scaledPointer, camera);
+    var hits = raycaster.intersectObjects(scene.children, true);
+
+    var blocks = [];
+    for(var i = 0; i < hits.length; i++){
+        var obj = hits[i].object;
+        if(obj.parent && obj.parent.buffer) blocks.push(obj);
+    }
+    return blocks;
+}
+
+function firstTrainAt(scaledPointer){
+    var blocks = raycastTrainBlocks(scaledPointer);
+    return blocks.length ? blocks[0].parent : null;
+}
+
+function clearMouseHighlights(){
+    for(var i = 0; i < mouseState.highlighted.length; i++){
+        var entry = mouseState.highlighted[i];
+        var parent = entry.block.parent;
+        if(!parent) continue;
+
+        for(var s = -entry.spread; s <= entry.spread; s++){
+            var id = Math.max(Math.min(entry.block.index - s, parent.children.length - 1), 0);
+            var b = parent.children[id];
+            if(b){
+                b.material.color.setHex(0x00ccff);
+                b.scale.z = 1;
             }
         }
+    }
+    mouseState.highlighted = [];
+}
 
-        if( addMode ) waveformPath.beginAt(getInteractionPoint(scaledPointer));
+function stopMouseVoices(){
+    for(var key in mouseState.voices){
+        mouseState.voices[key].stopVoice();
+    }
+    mouseState.voices = {};
+    previouslyIntersectedParents = [];
+}
 
-        if( moveMode && currentlyIntersecting ){
-            draggedObject = intersected.parent;
-            setInteractionOffset(getInteractionPoint(scaledPointer));
+// Mouse Handlers
+function onMouseDown(event){
+    if(isTouchInterface) return;
+
+    ensureAudioRunning(); // a click is a valid gesture to unlock audio
+
+    document.getElementById('globalContainer').style.pointerEvents = 'none';
+    mousePressed = true;
+
+    var scaledPointer = getScaledPointer(event);
+
+    if(addMode){
+        var startPoint = getInteractionPoint(scaledPointer);
+        if(startPoint) waveformPath.beginAt(startPoint);
+        return;
+    }
+
+    var wave = firstTrainAt(scaledPointer);
+
+    // Clicking (not hovering) selects the train for local control
+    if(wave){
+        lastInteractedWave = wave;
+        if(localMode && wave.params){
+            sliderOwner = wave;
+            loadParamsToSliders(wave.params);
         }
+    }
 
-        if( duplicateMode && currentlyIntersecting ){
-            var clone = duplicateWaveform(intersected.parent);
-            draggedObject = clone;
-            setInteractionOffset(getInteractionPoint(scaledPointer));
+    if(deleteMode){
+        if(wave){
+            clearMouseHighlights();
+            stopMouseVoices();
+            removeTrain(wave);
+            toggleDeleteMode();
         }
+        return;
+    }
 
-        if( deleteMode && currentlyIntersecting ){
-          scene.remove(intersected.parent);
-          if(intersected.parent.voice){
-              if(typeof intersected.parent.voice === 'object'){
-                  for(var key in intersected.parent.voice){
-                      if(intersected.parent.voice[key].stopVoice){
-                          intersected.parent.voice[key].stopVoice();
-                      }
-                  }
-              }
-          }
-          previouslyIntersected = [];
-          toggleDeleteMode();
-        }
+    if((moveMode || duplicateMode) && wave){
+        clearMouseHighlights();
+        stopMouseVoices();
+        draggedObject = duplicateMode ? duplicateWaveform(wave) : wave;
+        var p = getInteractionPoint(scaledPointer);
+        interactionOffset = p ? p.clone() : null;
     }
 }
 
 function onMouseUp(event){
-    if(!isTouchInterface){
-        document.getElementById('globalContainer').style.pointerEvents = 'auto';
+    if(isTouchInterface) return;
 
-        mousePressed = false;
+    document.getElementById('globalContainer').style.pointerEvents = 'auto';
+    mousePressed = false;
 
-        if(addMode){
+    if(addMode){
+        if(data && waveformPath.points.length >= 2){
             var obj = waveformPath.createObject();
             waveformPaths.push(obj.spline);
             drawWave(obj.spline);
             toggleAddMode();
+        } else {
+            // A click without dragging, or no sound file decoded yet
+            waveformPath.clear();
         }
-
-        if(duplicateMode && draggedObject){
-            draggedObject = null;
-            toggleDuplicateMode();
-        }
+        return;
     }
+
+    if(duplicateMode && draggedObject){
+        toggleDuplicateMode();
+    }
+
+    draggedObject = null;
+    interactionOffset = null;
 }
 
 function onMouseMove(event){
-  if(!isTouchInterface){
-    let scaledPointer = getScaledPointer(event);
+    if(isTouchInterface) return;
 
-    if( mousePressed && addMode ) waveformPath.addPoint(getInteractionPoint(scaledPointer));
+    var scaledPointer = getScaledPointer(event);
+
+    if(addMode){
+        // Don't leave hover voices running while drawing
+        clearMouseHighlights();
+        stopMouseVoices();
+
+        if(mousePressed && waveformPath.points.length > 0){
+            var p = getInteractionPoint(scaledPointer);
+            if(p) waveformPath.addPoint(p);
+        }
+        return;
+    }
+
+    if((moveMode || duplicateMode) && mousePressed){
+        dragTo(scaledPointer);
+        return;
+    }
 
     interactWithWave(scaledPointer);
-  }
 }
 
+// Dragging
+
+function dragTo(scaledPointer){
+    if(!draggedObject || !interactionOffset) return;
+
+    var p = getInteractionPoint(scaledPointer);
+    if(!p) return;
+
+    draggedObject.position.x += p.x - interactionOffset.x;
+    draggedObject.position.y += p.y - interactionOffset.y;
+    interactionOffset.copy(p);
+}
+
+// Hover Granulation
 function interactWithWave(scaledPointer){
 
-  var interactionPoint = getInteractionPoint(scaledPointer);
+    var blocks = raycastTrainBlocks(scaledPointer);
 
-  var raycaster = new THREE.Raycaster();
-  raycaster.setFromCamera( scaledPointer, camera );
-  var intersects = raycaster.intersectObjects(scene.children, true);
-  
+    clearMouseHighlights();
 
-  if( (moveMode || duplicateMode) && mousePressed && currentlyIntersecting){
-    const dx = interactionPoint.x - interactionOffset.x;
-    const dy = interactionPoint.y - interactionOffset.y;
-    interactionOffset.x = interactionPoint.x;
-    interactionOffset.y = interactionPoint.y;
-    draggedObject.position.x += dx;
-    draggedObject.position.y += dy;
-  } else if(!addMode){
+    // Group hits by train
+    var parentHits = {};
+    var hovered = [];
 
-      draggedObjectIndex = null;
+    for(var i = 0; i < blocks.length; i++){
+        var block = blocks[i];
+        var parent = block.parent;
 
-      for(var j = 0; j < previouslyIntersected.length; j++){
-          if(!previouslyIntersected[j] || !previouslyIntersected[j].parent) continue;
-          var prevSpread = previouslyIntersected[j].parent.params ? 
-              Math.ceil(Math.max(1, highlightRange + previouslyIntersected[j].parent.params.spreadOffset)) : 
-              Math.ceil(highlightRange);
-          for(var i = -prevSpread; i < prevSpread + 1; i++){
-              var previousID = Math.max(Math.min(previouslyIntersected[j].index - i, previouslyIntersected[j].parent.children.length - 1), 0);
-              if(previouslyIntersected[j].parent.children[previousID]){
-                  previouslyIntersected[j].parent.children[previousID].material.color.setHex(0x00ccff);
-                  previouslyIntersected[j].parent.children[previousID].scale.z = 1;
-              }
-          }
-      }
+        if(!parentHits[parent.uuid]){
+            parentHits[parent.uuid] = { parent: parent, hits: [] };
+            hovered.push(parent);
+        }
+        parentHits[parent.uuid].hits.push(block);
 
-      var currentVoiceKeys = [];
+        if(mousePressed) lastInteractedWave = parent;
 
-      for(var l = 0; l < intersects.length; l++){
+        // Paint highlight using this train's effective spread
+        var spread = getTrainSpread(parent);
+        for(var s = -spread; s <= spread; s++){
+            var gradient = (spread - Math.abs(s)) / 7;
+            var id = Math.max(Math.min(block.index - s, parent.children.length - 1), 0);
+            var b = parent.children[id];
+            if(b){
+                b.material.color.setRGB(gradient * 2, gradient * 0.8, 0.655);
+                b.scale.z = 1.2 + gradient;
+            }
+        }
+        mouseState.highlighted.push({ block: block, spread: spread });
+    }
 
-          if(!intersects[l].object.parent.buffer) continue;
+    // Trains currently under the cursor (used by getActiveTouchedParents)
+    previouslyIntersectedParents = hovered;
 
-          currentlyIntersecting = true;
-          intersected = intersects[l].object;
+    // One voice per crossing region on each train (same as touch)
+    var currentVoiceKeys = [];
 
-          if(mousePressed){
-            lastInteractedWave = intersected.parent;
-          }
+    for(var uuid in parentHits){
+        var hits = parentHits[uuid].hits;
+        var regionSpread = getTrainSpread(parentHits[uuid].parent);
 
-          var parentUUID = intersected.parent.uuid;
-          var voiceKey = parentUUID + '_' + l;
-          intersectedParents.push(intersected.parent);
-          currentVoiceKeys.push(voiceKey);
+        hits.sort(function(a, b){ return a.index - b.index; });
 
-          if(intersected.parent.voice == null){
-              intersected.parent.voice = {};
-          }
-          if(!intersected.parent.voice[voiceKey]){
-              intersected.parent.voice[voiceKey] = new voice();
-              voices.push(intersected.parent.voice[voiceKey]);
-          }
-          intersected.parent.voice[voiceKey].playVoice(intersected);
-          previouslyIntersectedParents.push(intersected.parent);
+        var regions = [];
+        var currentRegion = [hits[0]];
 
-          var localSpread = intersected.parent.params ? 
-              Math.max(1, highlightRange + intersected.parent.params.spreadOffset) : 
-              highlightRange;
+        for(var h = 1; h < hits.length; h++){
+            if(hits[h].index - currentRegion[currentRegion.length - 1].index <= regionSpread * 2){
+                currentRegion.push(hits[h]);
+            } else {
+                regions.push(currentRegion);
+                currentRegion = [hits[h]];
+            }
+        }
+        regions.push(currentRegion);
 
-          var localSpread = intersected.parent.params ? 
-              Math.ceil(Math.max(1, highlightRange + intersected.parent.params.spreadOffset)) : 
-              Math.ceil(highlightRange);
+        for(var r = 0; r < regions.length; r++){
+            var regionCenter = regions[r][Math.floor(regions[r].length / 2)];
+            var stableIndex = Math.round(regionCenter.index / regionSpread) * regionSpread;
+            var voiceKey = uuid + '_' + stableIndex;
+            currentVoiceKeys.push(voiceKey);
 
-          for(var i = -localSpread; i < localSpread + 1; i++){
-              var gradient = (localSpread - Math.abs(i)) / 7;
-              var ID = Math.max(Math.min(intersected.index - i, intersected.parent.children.length - 1), 0);
-              if(intersected.parent.children[ID]){
-                  intersected.parent.children[ID].material.color.setRGB(gradient * 2, gradient * 0.8, 0.655);
-                  intersected.parent.children[ID].scale.z = 1.2 + gradient;
-              }
-          }
-          previouslyIntersected[l] = intersected;
-      }
+            if(!mouseState.voices[voiceKey]){
+                mouseState.voices[voiceKey] = new voice();
+                mouseState.voices[voiceKey].playVoice(regionCenter);
+            } else {
+                mouseState.voices[voiceKey].intersectedBlock = regionCenter;
+            }
+        }
+    }
 
-      if(intersects.length == 0){
-          currentlyIntersecting = false;
-          voices = [];
-      }
-  }
-
-  for(const element of previouslyIntersectedParents){
-      if(intersectedParents.indexOf(element) == -1){
-          if(element.voice){
-              for(var key in element.voice){
-                  element.voice[key].stopVoice();
-                  element.voice[key].isPlaying = false;
-              }
-              element.voice = null;
-          }
-          previouslyIntersectedParents.splice(previouslyIntersectedParents.indexOf(element), 1);
-      } else {
-          // Stop voices for keys no longer active on this parent
-          if(element.voice){
-              for(var key in element.voice){
-                  if(currentVoiceKeys.indexOf(key) === -1){
-                      element.voice[key].stopVoice();
-                      element.voice[key].isPlaying = false;
-                      delete element.voice[key];
-                  }
-              }
-          }
-      }
-  }
-
-  intersectedParents = [];
-}
-
-function setInteractionOffset(interactionPoint) {
-  interactionOffset = new THREE.Vector2();
-  interactionOffset.x = interactionPoint.x;
-  interactionOffset.y = interactionPoint.y;
-  return interactionOffset;
+    // Stop voices for regions no longer hovered
+    for(var key in mouseState.voices){
+        if(currentVoiceKeys.indexOf(key) === -1){
+            mouseState.voices[key].stopVoice();
+            delete mouseState.voices[key];
+        }
+    }
 }

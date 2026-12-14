@@ -15,130 +15,123 @@
   </head>
 
   <body>
-    <div id = "globalContainer">
+    <div id="globalContainer">
 
     <div id="sliderArray">
 
-    <div class="sliderContainer">
+      <div class="sliderContainer">
         <div class="sliderLabel" id="pitchLabel">PITCH <span id="myText"></span></div>
         <div class="sliderMarkerContainer">
-            <input type="range" min="0" max="100" value="50" class="slider" id="pitchSlider">
-            <div class="globalMarker" id="pitchMarker"></div>
+          <input type="range" min="0" max="100" value="50" class="slider" id="pitchSlider">
+          <div class="globalMarker" id="pitchMarker"></div>
         </div>
-    </div>
+      </div>
 
-    <div class="sliderContainer">
+      <div class="sliderContainer">
         <div class="sliderLabel" id="sizeLabel">SIZE</div>
         <div class="sliderMarkerContainer">
-            <input type="range" min="1" max="100" value="50" class="slider" id="sizeSlider">
-            <div class="globalMarker" id="sizeMarker"></div>
+          <input type="range" min="1" max="100" value="50" class="slider" id="sizeSlider">
+          <div class="globalMarker" id="sizeMarker"></div>
         </div>
-    </div>
+      </div>
 
-    <div class="sliderContainer">
+      <div class="sliderContainer">
         <div class="sliderLabel" id="densityLabel">DENSITY</div>
         <div class="sliderMarkerContainer">
-            <input type="range" min="0" max="100" value="50" class="slider" id="densitySlider">
-            <div class="globalMarker" id="densityMarker"></div>
+          <input type="range" min="0" max="100" value="50" class="slider" id="densitySlider">
+          <div class="globalMarker" id="densityMarker"></div>
         </div>
-    </div>
+      </div>
 
-    <div class="sliderContainer">
+      <div class="sliderContainer">
         <div class="sliderLabel" id="spreadLabel">SPREAD</div>
         <div class="sliderMarkerContainer">
-            <input type="range" min="1" max="10" step="0.1" value="4" class="slider" id="spreadSlider">
-            <div class="globalMarker" id="spreadMarker"></div>
+          <input type="range" min="1" max="10" step="0.1" value="4" class="slider" id="spreadSlider">
+          <div class="globalMarker" id="spreadMarker"></div>
         </div>
-    </div>
+      </div>
 
-    <div class="sliderContainer">
+      <div class="sliderContainer">
         <div class="sliderLabel" id="filterLabel">FILTER</div>
         <div class="sliderMarkerContainer">
-            <input type="range" min="0" max="100" value="0" class="slider" id="filterSlider">
-            <div class="globalMarker" id="filterMarker"></div>
+          <input type="range" min="0" max="100" value="0" class="slider" id="filterSlider">
+          <div class="globalMarker" id="filterMarker"></div>
         </div>
-    </div>
+      </div>
 
-    <div class="sliderContainer">
+      <div class="sliderContainer">
         <div class="sliderLabel" id="reverbLabel">REVERB</div>
         <div class="sliderMarkerContainer">
-            <input type="range" min="0" max="100" value="0" class="slider" id="reverbSlider">
-            <div class="globalMarker" id="reverbMarker"></div>
+          <input type="range" min="0" max="100" value="0" class="slider" id="reverbSlider">
+          <div class="globalMarker" id="reverbMarker"></div>
         </div>
-    </div>
+      </div>
 
-    <div class="sliderContainer">
+      <div class="sliderContainer">
         <div class="sliderLabel" id="volumeLabel">VOLUME</div>
         <div class="sliderMarkerContainer">
-            <input type="range" min="0" max="100" value="71" class="slider" id="volumeSlider">
-            <div class="globalMarker" id="volumeMarker"></div>
+          <input type="range" min="0" max="100" value="71" class="slider" id="volumeSlider">
+          <div class="globalMarker" id="volumeMarker"></div>
         </div>
-    </div>
+      </div>
 
     </div>
 
     <input type="file" id="audio-file">
-    <input type="file" id="state-file" accept=".graintrain, .json">
-    
+    <input type="file" id="state-file" accept=".graintrain,.json">
+
     <div class="buttonArray">
       <div class="buttonContainer">
-          <div class="buttonLabel">ADD</div>
-          <div id="drawInstruction" class="instructionLabel">SELECT A SOUND FILE AND DRAW A PATH</div>
-          <div class="button" id="add" onclick="toggleAddMode()"><img src='assets/add.png' height="30px" width="30px"></img></div>
+        <div class="buttonLabel">ADD</div>
+        <div id="drawInstruction" class="instructionLabel">SELECT A SOUND FILE AND DRAW A PATH</div>
+        <div class="button" id="add" onclick="toggleAddMode()"><img src="assets/add.png" height="30px" width="30px"></div>
       </div>
 
       <div class="buttonContainer">
-          <div class="buttonLabel">MOVE</div>
-          <div class="button" id="move" onclick="toggleMoveMode()"><img src='assets/move.png' height="30px" width="30px"></img></div>
+        <div class="buttonLabel">MOVE</div>
+        <div class="button" id="move" onclick="toggleMoveMode()"><img src="assets/move.png" height="30px" width="30px"></div>
       </div>
 
       <div class="buttonContainer">
-          <div class="buttonLabel">DUPLICATE</div>
-          <div class="button" id="duplicate" onclick="toggleDuplicateMode()"><img src='assets/duplicate.png' height="30px" width="30px"></img></div>
+        <div class="buttonLabel">DUPLICATE</div>
+        <div class="button" id="duplicate" onclick="toggleDuplicateMode()"><img src="assets/duplicate.png" height="30px" width="30px"></div>
       </div>
 
       <div class="buttonContainer">
-          <div class="buttonLabel">DELETE</div>
-          <div class="button" id="delete" onclick="toggleDeleteMode()"><img src='assets/remove.png' height="30px" width="30px"></img></div>
+        <div class="buttonLabel">DELETE</div>
+        <div class="button" id="delete" onclick="toggleDeleteMode()"><img src="assets/remove.png" height="30px" width="30px"></div>
       </div>
 
       <div class="buttonContainer">
-          <div class="buttonLabel" id="scopeLabel">GLOBAL<br>CONTROL</div>
-          <div class="button" id="scopeButton"><img src='assets/scope.png' height="30px" width="30px"></img></div>
+        <div class="buttonLabel" id="scopeLabel">GLOBAL<br>CONTROL</div>
+        <div class="button" id="scopeButton"><img src="assets/scope.png" height="30px" width="30px"></div>
       </div>
 
       <div class="buttonContainer">
-          <div class="buttonLabel">SAVE</div>
-          <div class="button" id="save" onclick="saveState()"><img src='assets/save.png' height="30px" width="30px"></img></div>
+        <div class="buttonLabel">SAVE</div>
+        <div class="button" id="save" onclick="saveState()"><img src="assets/save.png" height="30px" width="30px"></div>
       </div>
 
       <div class="buttonContainer">
-          <div class="buttonLabel">LOAD</div>
-          <div class="button" id="load" onclick="loadState()"><img src='assets/load.png' height="30px" width="30px"></img></div>
+        <div class="buttonLabel">LOAD</div>
+        <div class="button" id="load" onclick="loadState()"><img src="assets/load.png" height="30px" width="30px"></div>
       </div>
-
     </div>
 
     <script>
 
-      var data;
-      var voices = [];
-      var waveformPaths = [];
+      // ---------- Scene and interaction state ----------
 
-      var container, controls, camara, scene, renderer;
-      var waveformPath;
+      var data, currentBuffer;
+      var waveformPaths = [];   // written by mouse.js / touch.js when drawing
+
+      var container, camera, scene, renderer, floor;
       var gridLines, plusLines;
 
-      var intersected;
-      var currentlyIntersecting;
-      var previouslyIntersected = [];
-      var intersectedParents = [];
-      var previouslyIntersectedParents = [];
-      var draggedObject = null;
+      var previouslyIntersectedParents = [];  // trains under the mouse (mouse.js)
+      var draggedObject = null;               // mouse drag target (mouse.js)
 
       var highlightRange = 4;
-
-      var fileInput = document.getElementById('audio-file');
 
       var moveMode = false;
       var deleteMode = false;
@@ -147,834 +140,257 @@
 
       var mousePressed = false;
       var isTouchInterface = false;
+      var isSafari = false;
 
-      var currentBuffer;
-      var context, master;
-      window.AudioContext = window.AudioContext || window.webkitAudioContext || window.mozAudioContext || window.oAudioContext;
-      var reverb;
-      var limiter;
+      // ---------- Audio ----------
+
+      window.AudioContext = window.AudioContext || window.webkitAudioContext;
+      var context, master, reverb, limiter;
+      var impulseBuffer = null;   // cached so rebuilds don't refetch
+
+      // ---------- Local mode ----------
 
       var localMode = false;
       var lastInteractedWave = null;
       var sliderOwner = null;
-      var localSliderIDs = ['pitchLabel', 'sizeLabel', 'densityLabel', 'spreadLabel', 'filterLabel', 'reverbLabel', 'volumeLabel'];
 
-      var pitchSlider = document.getElementById("pitchSlider");
-      var globalPitchSliderValue = parseFloat(pitchSlider.value);
-      pitch = 1;
-      document.getElementById("myText").innerHTML = '';
-      var sizeSlider = document.getElementById("sizeSlider");
-      attack = sizeSlider.value / 200;
+      var SLIDER_IDS = ['pitchSlider', 'sizeSlider', 'densitySlider', 'spreadSlider',
+                        'filterSlider', 'reverbSlider', 'volumeSlider'];
+      var LABEL_IDS  = ['pitchLabel', 'sizeLabel', 'densityLabel', 'spreadLabel',
+                        'filterLabel', 'reverbLabel', 'volumeLabel'];
+
+      // ---------- Sliders and global values ----------
+
+      var fileInput     = document.getElementById('audio-file');
+      var pitchSlider   = document.getElementById('pitchSlider');
+      var sizeSlider    = document.getElementById('sizeSlider');
+      var densitySlider = document.getElementById('densitySlider');
+      var spreadSlider  = document.getElementById('spreadSlider');
+      var filterSlider  = document.getElementById('filterSlider');
+      var reverbSlider  = document.getElementById('reverbSlider');
+      var volumeSlider  = document.getElementById('volumeSlider');
+
+      // attack, release, density and pitch are declared in granulator.js
+      attack  = sizeSlider.value / 200;
       release = sizeSlider.value / 200;
-      var densitySlider = document.getElementById("densitySlider");
       density = densitySlider.value / 100;
-      var filterSlider = document.getElementById("filterSlider");
-      filterCutOff = logarithmicSlider(100 - filterSlider.value);
+      highlightRange = parseFloat(spreadSlider.value);
 
-      var volumeSlider = document.getElementById("volumeSlider");
-      var globalFilterValue = parseFloat(filterSlider.value);
-      var globalReverbValue = parseFloat(reverbSlider.value);
+      // Slider-space globals: the source of truth for global/local offsets
+      var globalPitchSliderValue  = parseFloat(pitchSlider.value);
+      var globalFilterValue       = parseFloat(filterSlider.value);
+      var globalReverbValue       = parseFloat(reverbSlider.value);
       var globalVolumeSliderValue = parseFloat(volumeSlider.value);
-      var normalized = globalVolumeSliderValue / 100;
-      var amp = Math.pow(normalized, 2) / 3;
 
-      var globalPitchSliderValue = 50;
-      var pitchLerpTarget = 1;
-      var pitchLerpTimer = null;
+      // ---------- Pitch helpers (semitone quantized, 45–55 dead zone) ----------
 
-      var isSafari = false;
+      function sliderToSemitone(v){
+          v = parseFloat(v);
+          if(v <= 45) return Math.round((v / 45) * 12 - 12);
+          if(v >= 55) return Math.round(((v - 55) / 45) * 12);
+          return 0;
+      }
 
-      pitchSlider.oninput = function() {
-          var semitones;
+      function semitoneToSlider(s){
+          if(s === 0) return 50;
+          if(s < 0) return ((s + 12) / 12) * 45;
+          return 55 + (s / 12) * 45;
+      }
 
-          if(pitchSlider.value <= 45){
-              semitones = Math.round(((pitchSlider.value / 45) * 12) - 12);
-          } else if(pitchSlider.value >= 55){
-              semitones = Math.round(((pitchSlider.value - 55) / 45) * 12);
-          } else {
-              semitones = 0;
-          }
+      function semitoneLabel(s){
+          if(s === 0) return '';
+          return s > 0 ? '+' + s : '' + s;
+      }
 
-          var newPitch = Math.pow(2, semitones / 12);
-          pitchLerpTarget = newPitch;
+      // Effective semitones for a train (global + local offset, clamped to ±12)
+      function trainSemitones(wave){
+          var off = (wave && wave.params && wave.params.pitchSemitoneOffset) || 0;
+          return clamp(sliderToSemitone(globalPitchSliderValue) + off, -12, 12);
+      }
 
-          // Capture targets NOW, not on each tick
-          var lerpTargets = localMode ? getActiveTouchedParents() : null;
+      pitch = Math.pow(2, sliderToSemitone(globalPitchSliderValue) / 12);
+      document.getElementById('myText').innerHTML = semitoneLabel(sliderToSemitone(globalPitchSliderValue));
 
-          if(pitchLerpTimer !== null){
-              clearInterval(pitchLerpTimer);
-              pitchLerpTimer = null;
-          }
+      // ---------- Pitch glide (portamento) ----------
+      // Each target glides independently, so moving the slider for one train
+      // never interrupts or redirects another train's glide.
 
-          pitchLerpTimer = setInterval(function(){
-              var current;
-              if(lerpTargets && lerpTargets.length > 0){
-                  current = pitch * lerpTargets[0].params.pitchOffset;
-              } else {
-                  current = pitch;
-              }
+      var pitchGlides = {};
+      var pitchGlideTimer = null;
 
-              var diff = pitchLerpTarget - current;
+      function glidePitch(id, get, set, target){
+          pitchGlides[id] = { get: get, set: set, target: target };
+          if(pitchGlideTimer !== null) return;
 
-              if(Math.abs(diff) < 0.001){
-                  current = pitchLerpTarget;
-                  clearInterval(pitchLerpTimer);
-                  pitchLerpTimer = null;
-              } else {
-                  current += diff * 0.15;
-              }
-
-              if(lerpTargets){
-                  for(var i = 0; i < lerpTargets.length; i++){
-                      lerpTargets[i].params.pitchOffset = current / pitch;
+          pitchGlideTimer = setInterval(function(){
+              var active = false;
+              for(var key in pitchGlides){
+                  var g = pitchGlides[key];
+                  var cur = g.get();
+                  var diff = g.target - cur;
+                  if(Math.abs(diff) < 0.001){
+                      g.set(g.target);
+                      delete pitchGlides[key];
+                  } else {
+                      g.set(cur + diff * 0.15);
+                      active = true;
                   }
-              } else {
-                  pitch = current;
+              }
+              if(!active){
+                  clearInterval(pitchGlideTimer);
+                  pitchGlideTimer = null;
               }
           }, 16);
-
-          if(!localMode){
-              globalPitchSliderValue = parseFloat(pitchSlider.value);
-          } else {
-              var activeParents = getActiveTouchedParents();
-              for(var i = 0; i < activeParents.length; i++){
-                  activeParents[i].params.pitchSliderOffset = parseFloat(pitchSlider.value) - globalPitchSliderValue;
-              }
-          }
-
-          var display = semitones > 0 ? '+' + semitones : '' + semitones;
-          if(semitones == 0) display = '';
-          document.getElementById("myText").innerHTML = display;
       }
 
-      sizeSlider.oninput = function() {
-          var newAttack = sizeSlider.value / 200;
-          var newRelease = sizeSlider.value / 200;
+      // ---------- Slider handlers ----------
+
+      pitchSlider.oninput = function(){
+          var semis = sliderToSemitone(pitchSlider.value);
 
           if(localMode){
-              var activeParents = getActiveTouchedParents();
-              for(var i = 0; i < activeParents.length; i++){
-                  activeParents[i].params.attackOffset = newAttack - attack;
-                  activeParents[i].params.releaseOffset = newRelease - release;
-              }
-          } else {
-              attack = newAttack;
-              release = newRelease;
-              updateGlobalMarkers();
-          }
-      }
-
-      densitySlider.oninput = function() {
-          var newDensity = densitySlider.value / 100;
-
-          if(localMode){
-              var activeParents = getActiveTouchedParents();
-              for(var i = 0; i < activeParents.length; i++){
-                  activeParents[i].params.densityOffset = newDensity - density;
-              }
-          } else {
-              density = newDensity;
-              updateGlobalMarkers();
-          }
-      }
-
-      spreadSlider.oninput = function() {
-          var newSpread = spreadSlider.value / 1;
-
-          if(localMode){
-              var activeParents = getActiveTouchedParents();
-              for(var i = 0; i < activeParents.length; i++){
-                  activeParents[i].params.spreadOffset = newSpread - highlightRange;
-              }
-          } else {
-              highlightRange = newSpread;
-              updateGlobalMarkers();
-          }
-      }
-
-      filterSlider.oninput = function() {
-          var v = parseFloat(filterSlider.value);
-
-          if(localMode){
-              var activeParents = getActiveTouchedParents();
-              for(var i = 0; i < activeParents.length; i++){
-                  activeParents[i].params.filterOffset = v - globalFilterValue;
-
-                  var actual = Math.max(0, Math.min(100, globalFilterValue + activeParents[i].params.filterOffset));
-                  activeParents[i].trainFilter.frequency.value = logarithmicSlider(100 - actual);
-              }
-          } else {
-              globalFilterValue = v;
-
-              for(var i = 0; i < scene.children.length; i++){
-                  var w = scene.children[i];
-                  if(w.trainFilter && w.params){
-                      var actual = Math.max(0, Math.min(100, globalFilterValue + w.params.filterOffset));
-                      w.trainFilter.frequency.value = logarithmicSlider(100 - actual);
-                  }
-              }
-          }
-
-          updateGlobalMarkers();
-      };
-
-      reverbSlider.oninput = function() {
-          var reverbValue = parseFloat(reverbSlider.value);
-
-          if(localMode){
-              var activeParents = getActiveTouchedParents();
-              for(var i = 0; i < activeParents.length; i++){
-                  activeParents[i].params.reverbOffset = reverbValue - globalReverbValue;
-                  var actualReverb = Math.max(0, Math.min(100, globalReverbValue + activeParents[i].params.reverbOffset));
-                  var normalized = actualReverb / 100;
-                  var wet = normalized;
-                  var dry = normalized <= 0.5 ? 1 : 1 - ((normalized - 0.5) * 2);
-                  activeParents[i].trainDry.gain.value = dry;
-                  activeParents[i].trainWet.gain.value = wet;
-              }
-          } else {
-              globalReverbValue = reverbValue;
-              for(var i = 0; i < scene.children.length; i++){
-                  var child = scene.children[i];
-                  if(child.trainDry){
-                      var actualReverb = Math.max(0, Math.min(100, globalReverbValue + (child.params ? child.params.reverbOffset : 0)));
-                      var normalized = actualReverb / 100;
-                      var wet = normalized;
-                      var dry = normalized <= 0.5 ? 1 : 1 - ((normalized - 0.5) * 2);
-                      child.trainDry.gain.value = dry;
-                      child.trainWet.gain.value = wet;
-                  }
-              }
-          }
-      }
-
-      volumeSlider.oninput = function() {
-          if(localMode){
-              var activeParents = getActiveTouchedParents();
-              for(var i = 0; i < activeParents.length; i++){
-                  activeParents[i].params.volumeOffset = parseFloat(volumeSlider.value) - globalVolumeSliderValue;
-                  var actualSlider = Math.max(0, Math.min(100, globalVolumeSliderValue + activeParents[i].params.volumeOffset));
-                  var actualAmp = Math.pow((actualSlider / 100), 2) / 3;
-                  activeParents[i].trainVolume.gain.value = actualAmp;
-              }
-          } else {
-              globalVolumeSliderValue = parseFloat(volumeSlider.value);
-              amp = Math.pow((globalVolumeSliderValue / 100), 2) / 3;
-
-              for(var i = 0; i < scene.children.length; i++){
-                  var child = scene.children[i];
-                  if(child.trainVolume && child.params){
-                      var actualSlider = Math.max(0, Math.min(100, globalVolumeSliderValue + (child.params.volumeOffset || 0)));
-                      var actualAmp = Math.pow((actualSlider / 100), 2) / 3;
-                      child.trainVolume.gain.value = actualAmp;
-                  }
-              }
-          }
-      }
-
-      var loadImpulse = function(){
-
-        var request = new XMLHttpRequest();
-        request.open( "GET", 'assets/ir.wav', true );
-        request.responseType = "arraybuffer";
-        request.onload = function (){
-          context.decodeAudioData( request.response, function ( buffer ) {
-            reverb.buffer = buffer;
-          }, function ( e ) {
-            //console.log( e );
-          } );
-        };request.onerror = function ( e ){
-            //console.log( e );
-          };
-        request.send();
-      };
-
-      init();
-      render();
-
-      function toggleParamScope(){
-
-          if(addMode){
-              addMode = false;
-              document.getElementById('drawInstruction').style.display = 'none';
-              renderer.setClearColor(0xf0f0f0);
-              document.getElementById('add').style.background = "#FF5E89";
-          }
-          if(moveMode){
-              moveMode = false;
-              document.getElementById('move').style.background = "#FF5E89";
-          }
-          if(duplicateMode){
-              duplicateMode = false;
-              document.getElementById('duplicate').style.background = "#FF5E89";
-          }
-          if(deleteMode){
-              deleteMode = false;
-              document.getElementById('delete').style.background = "#FF5E89";
-          }
-
-          if(localMode){
-              localMode = false;
-              sliderOwner = null;
-
-              document.getElementById('scopeLabel').innerHTML = 'GLOBAL<br>CONTROL';
-
-              loadGlobalToSliders();
-              updateGlobalMarkers();
-
-              for(var i = 0; i < localSliderIDs.length; i++){
-                  document.getElementById(localSliderIDs[i]).classList.remove('local');
-              }
-
-              var localSliders = ['pitchSlider', 'sizeSlider', 'densitySlider', 'spreadSlider', 'filterSlider', 'reverbSlider', 'volumeSlider'];
-              for(var i = 0; i < localSliders.length; i++){
-                  document.getElementById(localSliders[i]).classList.remove('localSlider');
-              }
-          } else {
-              localMode = true;
-
-              document.getElementById('scopeLabel').innerHTML = 'LOCAL<br>CONTROL';
-
-              if(lastInteractedWave && lastInteractedWave.params){
-                  sliderOwner = lastInteractedWave;
-                  loadParamsToSliders(sliderOwner.params);
-              }
-
-              updateGlobalMarkers();
-
-              for(var i = 0; i < localSliderIDs.length; i++){
-                  document.getElementById(localSliderIDs[i]).classList.add('local');
-              }
-
-              var localSliders = ['pitchSlider', 'sizeSlider', 'densitySlider', 'spreadSlider', 'filterSlider', 'reverbSlider', 'volumeSlider'];
-              for(var i = 0; i < localSliders.length; i++){
-                  document.getElementById(localSliders[i]).classList.add('localSlider');
-              }
-          }
-      }
-
-      function loadParamsToSliders(params){
-          var actualPitchSlider = Math.max(0, Math.min(100, globalPitchSliderValue + (params.pitchSliderOffset || 0)));
-          pitchSlider.value = actualPitchSlider;
-
-          var semitones;
-          if(actualPitchSlider <= 45){
-              semitones = Math.round(((actualPitchSlider / 45) * 12) - 12);
-          } else if(actualPitchSlider >= 55){
-              semitones = Math.round(((actualPitchSlider - 55) / 45) * 12);
-          } else {
-              semitones = 0;
-          }
-          var display = semitones > 0 ? '+' + semitones : '' + semitones;
-          if(semitones == 0) display = '';
-          document.getElementById("myText").innerHTML = display;
-
-          var actualAttack = Math.max(0.005, Math.min(0.5, attack + params.attackOffset));
-          sizeSlider.value = actualAttack * 200;
-
-          var actualDensity = Math.max(0, Math.min(1, density + params.densityOffset));
-          densitySlider.value = actualDensity * 100;
-
-          var actualSpread = Math.max(1, Math.min(10, highlightRange + params.spreadOffset));
-          spreadSlider.value = actualSpread;
-
-          var actualFilter = Math.max(0, Math.min(100, globalFilterValue + params.filterOffset));
-          filterSlider.value = actualFilter;
-
-          var actualReverb = Math.max(0, Math.min(100, globalReverbValue + params.reverbOffset));
-          reverbSlider.value = actualReverb;
-
-          var actualVolSlider = Math.max(0, Math.min(100, globalVolumeSliderValue + params.volumeOffset));
-          volumeSlider.value = actualVolSlider;
-      }
-
-      function loadGlobalToSliders(){
-          pitchSlider.value = globalPitchSliderValue;
-
-          var semitones;
-          if(globalPitchSliderValue <= 45){
-              semitones = Math.round(((globalPitchSliderValue / 45) * 12) - 12);
-          } else if(globalPitchSliderValue >= 55){
-              semitones = Math.round(((globalPitchSliderValue - 55) / 45) * 12);
-          } else {
-              semitones = 0;
-          }
-          var display = semitones > 0 ? '+' + semitones : '' + semitones;
-          if(semitones == 0) display = '';
-          document.getElementById("myText").innerHTML = display;
-
-          sizeSlider.value = attack * 200;
-          densitySlider.value = density * 100;
-          spreadSlider.value = highlightRange;
-          filterSlider.value = globalFilterValue;
-          reverbSlider.value = globalReverbValue;
-          volumeSlider.value = globalVolumeSliderValue;
-      }
-
-      function updateGlobalMarkers(){
-          if(!localMode){
-              document.getElementById('pitchMarker').style.display = 'none';
-              document.getElementById('sizeMarker').style.display = 'none';
-              document.getElementById('densityMarker').style.display = 'none';
-              document.getElementById('spreadMarker').style.display = 'none';
-              document.getElementById('filterMarker').style.display = 'none';
-              document.getElementById('reverbMarker').style.display = 'none';
-              document.getElementById('volumeMarker').style.display = 'none';
-              return;
-          }
-
-          positionMarker('pitchSlider', 'pitchMarker', globalPitchSliderValue);
-          positionMarker('sizeSlider', 'sizeMarker', attack * 200);
-          positionMarker('densitySlider', 'densityMarker', density * 100);
-          positionMarker('spreadSlider', 'spreadMarker', highlightRange);
-          positionMarker('filterSlider', 'filterMarker', globalFilterValue);
-          positionMarker('reverbSlider', 'reverbMarker', globalReverbValue);
-          positionMarker('volumeSlider', 'volumeMarker', globalVolumeSliderValue);
-      }
-
-      function positionMarker(sliderID, markerID, globalValue){
-          var slider = document.getElementById(sliderID);
-          var marker = document.getElementById(markerID);
-          var min = parseFloat(slider.min);
-          var max = parseFloat(slider.max);
-          var percent = (globalValue - min) / (max - min);
-          percent = Math.max(0, Math.min(1, percent));
-
-          var thumbHalf = 12.5;
-          var trackWidth = slider.offsetWidth - 25;
-          var position = thumbHalf + percent * trackWidth;
-
-          marker.style.display = 'block';
-          marker.style.left = position + 'px';
-          marker.style.top = '0px';
-          marker.style.height = slider.offsetHeight + 'px';
-          marker.style.width = '8px';
-          marker.style.transform = 'translateX(-50%)';
-      }
-
-      function getActiveTouchedParents(){
-          var parents = [];
-          var seen = {};
-
-          for(var i = 0; i < touches.length; i++){
-              for(var key in touches[i].voices){
-                  if(touches[i].voices[key].isPlaying){
-                      var parent = touches[i].voices[key].intersectedBlock.parent;
-                      if(!seen[parent.uuid]){
-                          seen[parent.uuid] = true;
-                          parents.push(parent);
-                      }
-                  }
-              }
-          }
-
-          for(var j = 0; j < previouslyIntersectedParents.length; j++){
-              var parent = previouslyIntersectedParents[j];
-              if(parent.buffer && !seen[parent.uuid]){
-                  seen[parent.uuid] = true;
-                  parents.push(parent);
-              }
-          }
-
-          if(parents.length === 0 && lastInteractedWave && lastInteractedWave.params){
-              parents.push(lastInteractedWave);
-          }
-
-          return parents;
-      }
-
-      function toggleAddMode(){
-
-        if(addMode){
-          addMode = false;
-          document.getElementById('drawInstruction').style.display = 'none';
-          renderer.setClearColor(0xf0f0f0);
-          document.getElementById('add').style.background = "#FF5E89";
-        }else{
-          context.resume();
-          addMode = true;
-          moveMode = false;
-          deleteMode = false;
-          duplicateMode = false;
-          document.getElementById('drawInstruction').style.display = 'block';
-          renderer.setClearColor(0xe8f0f1);
-          document.getElementById('add').style.background = "#00CCFF";
-          document.getElementById('move').style.background = "#FF5E89";
-          document.getElementById('duplicate').style.background = "#FF5E89";
-          document.getElementById('delete').style.background = "#FF5E89";
-          document.getElementById('audio-file').click();
-        }
-      }
-
-      function toggleMoveMode() {
-
-        if(moveMode){
-          moveMode = false;
-          document.getElementById('move').style.background = "#FF5E89";
-        }else{
-          moveMode = true;
-          deleteMode = false;
-          addMode = false;
-          duplicateMode = false;
-          document.getElementById('move').style.background = "#00CCFF";
-          document.getElementById('duplicate').style.background = "#FF5E89";
-          document.getElementById('delete').style.background = "#FF5E89";
-          document.getElementById('add').style.background = "#FF5E89";
-        }
-      }
-
-      function toggleDuplicateMode(){
-
-          if(duplicateMode){
-              duplicateMode = false;
-              document.getElementById('duplicate').style.background = "#FF5E89";
-          } else {
-              duplicateMode = true;
-              moveMode = false;
-              deleteMode = false;
-              addMode = false;
-              document.getElementById('duplicate').style.background = "#00CCFF";
-              document.getElementById('add').style.background = "#FF5E89";
-              document.getElementById('move').style.background = "#FF5E89";
-              document.getElementById('delete').style.background = "#FF5E89";
-          }
-      }
-
-      function toggleDeleteMode(){
-
-        if(deleteMode){
-          deleteMode = false;
-          document.getElementById('delete').style.background = "#FF5E89";
-        }else{
-          deleteMode = true;
-          moveMode = false;
-          addMode = false;
-          duplicateMode = false;
-          document.getElementById('delete').style.background = "#00CCFF";
-          document.getElementById('add').style.background = "#FF5E89";
-          document.getElementById('move').style.background = "#FF5E89";
-          document.getElementById('duplicate').style.background = "#FF5E89";
-        }
-
-      }
-
-      function rebuildAudioContext(){
-
-          var oldContext = context;
-
-          context = new AudioContext({ latencyHint: 'playback' });
-
-          master = context.createGain();
-
-          limiter = context.createDynamicsCompressor();
-          limiter.threshold.value = -1;
-          limiter.knee.value = 1;
-          limiter.ratio.value = 20;
-          limiter.attack.value = 0.001;
-          limiter.release.value = 0.05;
-
-          reverb = context.createConvolver();
-          loadImpulse();
-
-          master.connect(limiter);
-          limiter.connect(context.destination);
-          reverb.connect(limiter);
-
-          if(scheduler){
-              scheduler.stop();
-              scheduler = null;
-          }
-          grainPool = null;
-
-          for(var i = 0; i < touches.length; i++){
-              for(var key in touches[i].voices){
-                  touches[i].voices[key].isPlaying = false;
-              }
-              touches[i].voices = {};
-          }
-          voices = [];
-
-          for(var i = 0; i < scene.children.length; i++){
-              var child = scene.children[i];
-              if(child.buffer){
-                  var trainBus = context.createGain();
-                  var trainFilter = context.createBiquadFilter();
-                  trainFilter.type = "lowpass";
-                  var actualFilter = Math.max(0, Math.min(100, globalFilterValue + (child.params ? child.params.filterOffset : 0)));
-                  trainFilter.frequency.value = logarithmicSlider(100 - actualFilter);
-                  var trainVolume = context.createGain();
-                  var actualSliderValue = Math.max(0, Math.min(100, globalVolumeSliderValue + (child.params ? child.params.volumeOffset : 0)));
-                  var actualAmp = Math.pow((actualSliderValue / 100), 2) / 3;
-                  child.trainVolume.gain.value = actualAmp;
-                  var trainDry = context.createGain();
-                  var trainWet = context.createGain();
-                  var actualReverb = Math.max(0, Math.min(100, globalReverbValue + (child.params ? child.params.reverbOffset : 0)));
-                  trainDry.gain.value = 1 - actualReverb / 100;
-                  trainWet.gain.value = actualReverb / 100;
-
-                  trainBus.connect(trainFilter);
-                  trainFilter.connect(trainVolume);
-                  trainVolume.connect(trainDry);
-                  trainVolume.connect(trainWet);
-                  trainDry.connect(limiter);
-                  trainWet.connect(reverb);
-
-                  child.bus = trainBus;
-                  child.trainFilter = trainFilter;
-                  child.trainVolume = trainVolume;
-                  child.trainDry = trainDry;
-                  child.trainWet = trainWet;
-              }
-          }
-
-          try {
-              oldContext.close();
-          } catch(e) {}
-      }
-
-      function logarithmicSlider(position) {
-
-        var minPosition = 0;
-        var maxPosition = 100;
-        var minValue = Math.log(100);
-        var maxValue = Math.log(20000);
-        var scale = (maxValue-minValue) / (maxPosition-minPosition);
-        return Math.exp(minValue + scale*(position-minPosition));
-      }
-
-      function init() {
-
-          container = document.createElement('div');
-          document.body.appendChild(container);
-
-          camera = new THREE.OrthographicCamera(
-              window.innerWidth / -2, 
-              window.innerWidth / 2, 
-              window.innerHeight / 2, 
-              window.innerHeight / -2, 
-              -10000, 100000
-          );
-          camera.position.set(0, 0, 2000);
-
-          scene = new THREE.Scene();
-          scene.add(camera);
-          
-          buildGrid();
-
-          var geometry = new THREE.PlaneGeometry(window.innerWidth * 10, window.innerHeight * 10);
-          var material = new THREE.MeshBasicMaterial({ color: 0xffff00, side: THREE.DoubleSide });
-          floor = new THREE.Mesh(geometry, material);
-          waveformPath.setScene(scene);
-
-          renderer = new THREE.WebGLRenderer({ antialias: true });
-          renderer.setClearColor(0xf0f0f0);
-          renderer.setPixelRatio(window.devicePixelRatio);
-          renderer.setSize(window.innerWidth, window.innerHeight);
-          container.appendChild(renderer.domElement);
-
-          renderer.domElement.addEventListener( 'mousedown', onMouseDown, false );
-          renderer.domElement.addEventListener( 'mouseup', onMouseUp, false );
-          renderer.domElement.addEventListener( 'mousemove', onMouseMove, false );
-          renderer.domElement.addEventListener( 'touchstart', onTouchStart, false );
-          renderer.domElement.addEventListener( 'touchmove', onTouchMove, false );
-          renderer.domElement.addEventListener( 'touchend', onTouchEnd, false );
-          renderer.domElement.addEventListener( 'touchcancel', onTouchEnd, false);
-          window.addEventListener('resize', onWindowResize, false);
-
-          context = new AudioContext({ latencyHint: 'playback' });
-
-          master = context.createGain();
-
-          limiter = context.createDynamicsCompressor();
-          limiter.threshold.value = -1;
-          limiter.knee.value = 1;
-          limiter.ratio.value = 20;
-          limiter.attack.value = 0.001;
-          limiter.release.value = 0.05;
-
-          reverb = context.createConvolver();
-          loadImpulse();
-
-          master.connect(limiter);
-          limiter.connect(context.destination);
-          reverb.connect(limiter);
-
-          document.addEventListener('visibilitychange', function(){
-              if(document.visibilityState === 'visible'){
-                  if(context.state === 'suspended'){
-                      context.resume();
-                  }
-              }
-          });
-
-          fileInput.addEventListener('change', function() {
-              let reader = new FileReader();
-              reader.onload = function(ev) {
-                  context.decodeAudioData(ev.target.result, function(buffer) {
-                      currentBuffer = buffer;
-                      data = buffer.getChannelData(0);
-                  });
-              };
-              reader.readAsArrayBuffer(this.files[0]);
-          }, false);
-
-          var ua = navigator.userAgent;
-          isSafari = /AppleWebKit/i.test(ua) && /Safari/i.test(ua) && 
-                    !/CriOS|Chrome/i.test(ua) && !/FxiOS|Firefox/i.test(ua);
-
-          if(isSafari){
-              document.addEventListener('visibilitychange', function(){
-                  if(document.visibilityState === 'visible'){
-                      setTimeout(function(){
-                          rebuildAudioContext();
-                      }, 300);
-                  }
+              var globalSemis = sliderToSemitone(globalPitchSliderValue);
+              getActiveTouchedParents().forEach(function(wave){
+                  var off = semis - globalSemis;
+                  wave.params.pitchSemitoneOffset = off;
+                  glidePitch(wave.uuid,
+                      function(){ return wave.params.pitchOffset; },
+                      function(v){ wave.params.pitchOffset = v; },
+                      Math.pow(2, off / 12));
               });
+          } else {
+              globalPitchSliderValue = parseFloat(pitchSlider.value);
+              glidePitch('global',
+                  function(){ return pitch; },
+                  function(v){ pitch = v; },
+                  Math.pow(2, semis / 12));
+              updateGlobalMarkers();
           }
 
-          var scopeBtn = document.getElementById('scopeButton');
+          document.getElementById('myText').innerHTML = semitoneLabel(semis);
+      };
 
-          scopeBtn.addEventListener('touchstart', function(e){
-              e.preventDefault();   // prevents the follow-up synthetic click
-              e.stopPropagation();  // prevents canvas handler
-              toggleParamScope();
-          }, { passive: false });
+      sizeSlider.oninput = function(){
+          var v = sizeSlider.value / 200;
+          if(localMode){
+              getActiveTouchedParents().forEach(function(wave){
+                  wave.params.attackOffset = v - attack;
+                  wave.params.releaseOffset = v - release;
+              });
+          } else {
+              attack = v;
+              release = v;
+              updateGlobalMarkers();
+          }
+      };
 
-          scopeBtn.addEventListener('click', function(e){
-              e.preventDefault();
-              toggleParamScope();
-          });
+      densitySlider.oninput = function(){
+          var v = densitySlider.value / 100;
+          if(localMode){
+              getActiveTouchedParents().forEach(function(wave){
+                  wave.params.densityOffset = v - density;
+              });
+          } else {
+              density = v;
+              updateGlobalMarkers();
+          }
+      };
 
-          animate();
+      spreadSlider.oninput = function(){
+          var v = parseFloat(spreadSlider.value);
+          if(localMode){
+              getActiveTouchedParents().forEach(function(wave){
+                  wave.params.spreadOffset = v - highlightRange;
+              });
+          } else {
+              highlightRange = v;
+              updateGlobalMarkers();
+          }
+      };
+
+      // Filter, reverb and volume share one pattern: slider-space offsets,
+      // applied to each train's audio chain by applyTrainFX()
+      function onFXSlider(slider, offsetKey, getGlobal, setGlobal){
+          var v = parseFloat(slider.value);
+          if(localMode){
+              getActiveTouchedParents().forEach(function(wave){
+                  wave.params[offsetKey] = v - getGlobal();
+                  applyTrainFX(wave);
+              });
+          } else {
+              setGlobal(v);
+              getTrains().forEach(applyTrainFX);
+              updateGlobalMarkers();
+          }
       }
 
-      function buildGrid(){
+      filterSlider.oninput = function(){
+          onFXSlider(filterSlider, 'filterOffset',
+              function(){ return globalFilterValue; },
+              function(v){ globalFilterValue = v; });
+      };
 
-          var cellSize = 50;
-          var plusEvery = 3;
-          var markSize = 10;
-          var cols = Math.ceil(window.innerWidth / cellSize) + 1;
-          var rows = Math.ceil(window.innerHeight / cellSize) + 1;
+      reverbSlider.oninput = function(){
+          onFXSlider(reverbSlider, 'reverbOffset',
+              function(){ return globalReverbValue; },
+              function(v){ globalReverbValue = v; });
+      };
 
-          var gridVertices = [];
-          var plusVertices = [];
+      volumeSlider.oninput = function(){
+          onFXSlider(volumeSlider, 'volumeOffset',
+              function(){ return globalVolumeSliderValue; },
+              function(v){ globalVolumeSliderValue = v; });
+      };
 
-          for (var col = 0; col < cols; col++) {
-              var x = col * cellSize - window.innerWidth / 2;
-              gridVertices.push(x, -window.innerHeight / 2, 0);
-              gridVertices.push(x, window.innerHeight / 2, 0);
+      // ---------- Trains ----------
+
+      function getTrains(){
+          var trains = [];
+          for(var i = 0; i < scene.children.length; i++){
+              if(scene.children[i].buffer) trains.push(scene.children[i]);
           }
-
-          for (var row = 0; row < rows; row++) {
-              var y = row * cellSize - window.innerHeight / 2;
-              gridVertices.push(-window.innerWidth / 2, y, 0);
-              gridVertices.push(window.innerWidth / 2, y, 0);
-          }
-
-          for (var row = 0; row < rows; row += plusEvery) {
-              for (var col = 0; col < cols; col += plusEvery) {
-                  var x = col * cellSize - window.innerWidth / 2;
-                  var y = row * cellSize - window.innerHeight / 2;
-
-                  plusVertices.push(x - markSize, y, 0);
-                  plusVertices.push(x + markSize, y, 0);
-                  plusVertices.push(x - markSize, y + 0.5, 0);
-                  plusVertices.push(x + markSize, y + 0.5, 0);
-
-                  plusVertices.push(x, y - markSize, 0);
-                  plusVertices.push(x, y + markSize, 0);
-                  plusVertices.push(x + 0.5, y - markSize, 0);
-                  plusVertices.push(x + 0.5, y + markSize, 0);
-              }
-          }
-
-          var gridGeo = new THREE.BufferGeometry();
-          gridGeo.addAttribute('position', new THREE.BufferAttribute(new Float32Array(gridVertices), 3));
-
-          gridLines = new THREE.LineSegments(gridGeo, new THREE.LineBasicMaterial({
-              color: 0x00CCFF,
-              opacity: 0.25,
-              transparent: true
-          }));
-          gridLines.raycast = function(){};
-          scene.add(gridLines);
-
-          var plusGeo = new THREE.BufferGeometry();
-          plusGeo.addAttribute('position', new THREE.BufferAttribute(new Float32Array(plusVertices), 3));
-
-          plusLines = new THREE.LineSegments(plusGeo, new THREE.LineBasicMaterial({
-              color: 0x00CCFF,
-              opacity: 0.6,
-              transparent: true
-          }));
-          plusLines.raycast = function(){};
-          scene.add(plusLines);
+          return trains;
       }
 
-      function drawWave(path){
+      // Build a train's audio chain: bus → filter → volume → dry → limiter
+      //                                                   → wet → reverb → limiter
+      function createTrainBus(wave){
+          wave.bus = context.createGain();
+          wave.trainFilter = context.createBiquadFilter();
+          wave.trainFilter.type = 'lowpass';
+          wave.trainVolume = context.createGain();
+          wave.trainDry = context.createGain();
+          wave.trainWet = context.createGain();
 
-          var wave = new THREE.Object3D();
-          var span = 8;
-          var ampScalar = 50;
-          var depth = 0;
-          var numberOfNodes = path.getLength() / 10 * Math.sqrt(camera.zoom);
-          var step = Math.ceil(data.length / numberOfNodes);
-          var blockSpacing = path.getLength() / numberOfNodes;
+          wave.bus.connect(wave.trainFilter);
+          wave.trainFilter.connect(wave.trainVolume);
+          wave.trainVolume.connect(wave.trainDry);
+          wave.trainVolume.connect(wave.trainWet);
+          wave.trainDry.connect(limiter);
+          wave.trainWet.connect(reverb);
+      }
 
-          for (var i = 0; i < numberOfNodes - 1; i++) {
-              var min = 1.0;
-              var max = -1.0;
+      // The single place where filter, reverb and volume curves are applied
+      function applyTrainFX(wave){
+          if(!wave.trainFilter) return;
+          var p = wave.params || {};
 
-              for (j = 0; j < step; j++) {
-                  var datum = data[(i * step) + j];
-                  if (datum < min) min = datum;
-                  else if (datum > max) max = datum;
-              }
+          var f = clamp(globalFilterValue + (p.filterOffset || 0), 0, 100);
+          wave.trainFilter.frequency.value = logarithmicSlider(100 - f);
 
-              var height = Math.max(5, (max - min) * ampScalar);
-              var boxGeometry = new THREE.BoxBufferGeometry(depth, height, span);
-              var boxMaterial = new THREE.MeshBasicMaterial({ color: 0x00ccff });
-              var block = new THREE.Mesh(boxGeometry, boxMaterial);
-              block.index = i;
-              block.position.copy(path.getPointAt(i * 1 / numberOfNodes));
-              block.lookAt(path.getPointAt((i + 1) * 1 / numberOfNodes));
-              wave.add(block);
-          }
+          // Dry stays full to 50%, then fades out; wet rises linearly
+          var r = clamp(globalReverbValue + (p.reverbOffset || 0), 0, 100) / 100;
+          wave.trainDry.gain.value = r <= 0.5 ? 1 : 1 - ((r - 0.5) * 2);
+          wave.trainWet.gain.value = r;
 
-          // Per-train audio bus
-          var trainBus = context.createGain();
+          var v = clamp(globalVolumeSliderValue + (p.volumeOffset || 0), 0, 100);
+          wave.trainVolume.gain.value = Math.pow(v / 100, 2) / 3;
+      }
 
-          var trainFilter = context.createBiquadFilter();
-          trainFilter.type = "lowpass";
-          trainFilter.frequency.value = logarithmicSlider(100 - globalFilterValue);
-
-          var trainVolume = context.createGain();
-          trainVolume.gain.value = Math.pow((globalVolumeSliderValue / 100), 2) / 3;
-
-          var trainDry = context.createGain();
-          var trainWet = context.createGain();
-          var normalized = globalReverbValue / 100;
-          trainDry.gain.value = normalized <= 0.5 ? 1 : 1 - ((normalized - 0.5) * 2);
-          trainWet.gain.value = normalized;
-
-          trainBus.connect(trainFilter);
-          trainFilter.connect(trainVolume);
-          trainVolume.connect(trainDry);
-          trainVolume.connect(trainWet);
-          trainDry.connect(limiter);
-          trainWet.connect(reverb);
-
-          wave.bus = trainBus;
-          wave.trainFilter = trainFilter;
-          wave.trainVolume = trainVolume;
-          wave.trainDry = trainDry;
-          wave.trainWet = trainWet;
-
-          wave.buffer = currentBuffer;
-          wave.path = path;
-          wave.params = {
-              pitchOffset: 1,
-              pitchSliderOffset: 0,
+      function defaultParams(){
+          return {
+              pitchSemitoneOffset: 0,
+              pitchOffset: 1,       // derived from pitchSemitoneOffset (audio ratio)
               attackOffset: 0,
               releaseOffset: 0,
               densityOffset: 0,
@@ -983,163 +399,533 @@
               reverbOffset: 0,
               volumeOffset: 0
           };
+      }
+
+      // ---------- Local mode ----------
+
+      // Trains that local slider changes apply to
+      function getActiveTouchedParents(){
+          var parents = [];
+          var seen = {};
+
+          function add(wave){
+              if(wave && wave.buffer && wave.parent && wave.params && !seen[wave.uuid]){
+                  seen[wave.uuid] = true;
+                  parents.push(wave);
+              }
+          }
+
+          // Trains under any finger
+          for(var i = 0; i < touches.length; i++){
+              for(var key in touches[i].voices){
+                  var v = touches[i].voices[key];
+                  if(v.isPlaying && v.intersectedBlock) add(v.intersectedBlock.parent);
+              }
+          }
+
+          // Trains under the mouse
+          for(var j = 0; j < previouslyIntersectedParents.length; j++){
+              add(previouslyIntersectedParents[j]);
+          }
+
+          // Nothing active: use the train the sliders are showing
+          if(parents.length === 0) add(sliderOwner || lastInteractedWave);
+
+          return parents;
+      }
+
+      function setSliders(values){
+          pitchSlider.value = semitoneToSlider(values.semitones);
+          document.getElementById('myText').innerHTML = semitoneLabel(values.semitones);
+          sizeSlider.value = values.attack * 200;
+          densitySlider.value = values.density * 100;
+          spreadSlider.value = values.spread;
+          filterSlider.value = values.filter;
+          reverbSlider.value = values.reverb;
+          volumeSlider.value = values.volume;
+      }
+
+      function loadParamsToSliders(p){
+          setSliders({
+              semitones: clamp(sliderToSemitone(globalPitchSliderValue) + (p.pitchSemitoneOffset || 0), -12, 12),
+              attack:  clamp(attack + (p.attackOffset || 0), 0.005, 0.5),
+              density: clamp(density + (p.densityOffset || 0), 0, 1),
+              spread:  clamp(highlightRange + (p.spreadOffset || 0), 1, 10),
+              filter:  clamp(globalFilterValue + (p.filterOffset || 0), 0, 100),
+              reverb:  clamp(globalReverbValue + (p.reverbOffset || 0), 0, 100),
+              volume:  clamp(globalVolumeSliderValue + (p.volumeOffset || 0), 0, 100)
+          });
+      }
+
+      function loadGlobalToSliders(){
+          setSliders({
+              semitones: sliderToSemitone(globalPitchSliderValue),
+              attack: attack,
+              density: density,
+              spread: highlightRange,
+              filter: globalFilterValue,
+              reverb: globalReverbValue,
+              volume: globalVolumeSliderValue
+          });
+          // Keep the dead-zone position exactly (semitoneToSlider maps 0 to 50)
+          pitchSlider.value = globalPitchSliderValue;
+      }
+
+      function toggleParamScope(){
+          setMode(null);   // scope button cancels add/move/duplicate/delete
+
+          localMode = !localMode;
+
+          if(localMode){
+              var candidate = lastInteractedWave;
+              sliderOwner = (candidate && candidate.parent && candidate.params) ? candidate : null;
+              if(sliderOwner) loadParamsToSliders(sliderOwner.params);
+          } else {
+              sliderOwner = null;
+              loadGlobalToSliders();
+          }
+
+          document.getElementById('scopeLabel').innerHTML =
+              localMode ? 'LOCAL<br>CONTROL' : 'GLOBAL<br>CONTROL';
+
+          LABEL_IDS.forEach(function(id){
+              document.getElementById(id).classList.toggle('local', localMode);
+          });
+          SLIDER_IDS.forEach(function(id){
+              document.getElementById(id).classList.toggle('localSlider', localMode);
+          });
+
+          updateGlobalMarkers();
+      }
+
+      // ---------- Global markers (shown on sliders in local mode) ----------
+
+      function updateGlobalMarkers(){
+          var markers = [
+              ['pitchSlider',   'pitchMarker',   globalPitchSliderValue],
+              ['sizeSlider',    'sizeMarker',    attack * 200],
+              ['densitySlider', 'densityMarker', density * 100],
+              ['spreadSlider',  'spreadMarker',  highlightRange],
+              ['filterSlider',  'filterMarker',  globalFilterValue],
+              ['reverbSlider',  'reverbMarker',  globalReverbValue],
+              ['volumeSlider',  'volumeMarker',  globalVolumeSliderValue]
+          ];
+
+          markers.forEach(function(m){
+              if(localMode) positionMarker(m[0], m[1], m[2]);
+              else document.getElementById(m[1]).style.display = 'none';
+          });
+      }
+
+      // Positions in the slider's own (unrotated) space, so it also works
+      // when the sliders are rotated on narrow screens
+      function positionMarker(sliderID, markerID, globalValue){
+          var slider = document.getElementById(sliderID);
+          var marker = document.getElementById(markerID);
+          var min = parseFloat(slider.min);
+          var max = parseFloat(slider.max);
+          var percent = clamp((globalValue - min) / (max - min), 0, 1);
+
+          var thumbHalf = 12.5;
+          var trackWidth = slider.offsetWidth - 25;
+
+          marker.style.display = 'block';
+          marker.style.left = (thumbHalf + percent * trackWidth) + 'px';
+          marker.style.top = '0px';
+          marker.style.height = slider.offsetHeight + 'px';
+          marker.style.width = '8px';
+          marker.style.transform = 'translateX(-50%)';
+      }
+
+      // ---------- Modes ----------
+
+      // mode: 'add', 'move', 'duplicate', 'delete', or null for none
+      function setMode(mode){
+          var wasAdd = addMode;
+
+          addMode = mode === 'add';
+          moveMode = mode === 'move';
+          duplicateMode = mode === 'duplicate';
+          deleteMode = mode === 'delete';
+
+          ['add', 'move', 'duplicate', 'delete'].forEach(function(id){
+              document.getElementById(id).style.background = (id === mode) ? '#00CCFF' : '#FF5E89';
+          });
+
+          document.getElementById('drawInstruction').style.display = addMode ? 'block' : 'none';
+          renderer.setClearColor(addMode ? 0xe8f0f1 : 0xf0f0f0);
+
+          // Discard any half-drawn path when leaving add mode
+          if(wasAdd && !addMode) waveformPath.clear();
+      }
+
+      function toggleAddMode(){
+          if(addMode){
+              setMode(null);
+          } else {
+              ensureAudioRunning();
+              setMode('add');
+              fileInput.click();
+          }
+      }
+
+      function toggleMoveMode()      { setMode(moveMode ? null : 'move'); }
+      function toggleDuplicateMode() { setMode(duplicateMode ? null : 'duplicate'); }
+      function toggleDeleteMode()    { setMode(deleteMode ? null : 'delete'); }
+
+      // ---------- Audio setup ----------
+
+      function logarithmicSlider(position){
+          var minValue = Math.log(100);
+          var maxValue = Math.log(20000);
+          return Math.exp(minValue + (maxValue - minValue) * (position / 100));
+      }
+
+      function loadImpulse(){
+          if(impulseBuffer){
+              reverb.buffer = impulseBuffer;
+              return;
+          }
+
+          var request = new XMLHttpRequest();
+          request.open('GET', 'assets/ir.wav', true);
+          request.responseType = 'arraybuffer';
+          request.onload = function(){
+              context.decodeAudioData(request.response, function(buffer){
+                  impulseBuffer = buffer;
+                  reverb.buffer = buffer;   // current reverb, even after a rebuild
+              }, function(e){
+                  console.log('Impulse decode error:', e);
+              });
+          };
+          request.send();
+      }
+
+      // Shared output: master (fallback) → limiter → destination; reverb → limiter
+      function setupAudioGraph(){
+          context = new AudioContext({ latencyHint: 'playback' });
+
+          master = context.createGain();
+
+          limiter = context.createDynamicsCompressor();
+          limiter.threshold.value = -1;
+          limiter.knee.value = 1;
+          limiter.ratio.value = 20;
+          limiter.attack.value = 0.001;
+          limiter.release.value = 0.05;
+
+          reverb = context.createConvolver();
+          loadImpulse();
+
+          master.connect(limiter);
+          reverb.connect(limiter);
+          limiter.connect(context.destination);
+      }
+
+      // Replace the context and rebuild every train's audio chain on it.
+      // Trains, their params and the visual scene are preserved.
+      function rebuildAudioContext(){
+          var oldContext = context;
+
+          // Stop all voices while the old scheduler still exists
+          for(var i = 0; i < touches.length; i++) stopTouchVoices(touches[i]);
+          stopMouseVoices();
+
+          if(scheduler){ scheduler.stop(); scheduler = null; }
+          grainPool = null;
+
+          setupAudioGraph();
+
+          getTrains().forEach(function(wave){
+              createTrainBus(wave);
+              applyTrainFX(wave);
+          });
+
+          try { oldContext.close(); } catch(e) {}
+      }
+
+      // ---------- Init ----------
+
+      function init(){
+
+          container = document.createElement('div');
+          document.body.appendChild(container);
+
+          camera = new THREE.OrthographicCamera(
+              window.innerWidth / -2, window.innerWidth / 2,
+              window.innerHeight / 2, window.innerHeight / -2,
+              -10000, 100000
+          );
+          camera.position.set(0, 0, 2000);
+
+          scene = new THREE.Scene();
+          scene.add(camera);
+
+          buildGrid();
+          buildFloor();
+          waveformPath.setScene(scene);
+
+          renderer = new THREE.WebGLRenderer({ antialias: true });
+          renderer.setClearColor(0xf0f0f0);
+          renderer.setPixelRatio(window.devicePixelRatio);
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          container.appendChild(renderer.domElement);
+
+          var canvas = renderer.domElement;
+          canvas.addEventListener('mousedown', onMouseDown, false);
+          canvas.addEventListener('mouseup', onMouseUp, false);
+          canvas.addEventListener('mousemove', onMouseMove, false);
+          canvas.addEventListener('touchstart', onTouchStart, false);
+          canvas.addEventListener('touchmove', onTouchMove, false);
+          canvas.addEventListener('touchend', onTouchEnd, false);
+          canvas.addEventListener('touchcancel', onTouchEnd, false);
+          window.addEventListener('resize', onWindowResize, false);
+
+          setupAudioGraph();
+
+          var ua = navigator.userAgent;
+          isSafari = /AppleWebKit/i.test(ua) && /Safari/i.test(ua) &&
+                     !/CriOS|Chrome/i.test(ua) && !/FxiOS|Firefox/i.test(ua);
+
+          document.addEventListener('visibilitychange', function(){
+              if(document.visibilityState !== 'visible') return;
+              if(isSafari){
+                  // Safari can report 'running' while silently disconnected
+                  setTimeout(rebuildAudioContext, 300);
+              } else if(context.state === 'suspended'){
+                  context.resume();
+              }
+          });
+
+          fileInput.addEventListener('change', function(){
+              var file = this.files[0];
+              if(!file) return;
+
+              var reader = new FileReader();
+              reader.onload = function(ev){
+                  context.decodeAudioData(ev.target.result, function(buffer){
+                      currentBuffer = buffer;
+                      data = buffer.getChannelData(0);
+                  });
+              };
+              reader.readAsArrayBuffer(file);
+              this.value = '';   // allow choosing the same file again
+          }, false);
+
+          // Scope button: touchstart works while another finger is granulating
+          var scopeBtn = document.getElementById('scopeButton');
+          scopeBtn.addEventListener('touchstart', function(e){
+              e.preventDefault();   // prevents the follow-up synthetic click
+              e.stopPropagation();
+              toggleParamScope();
+          }, { passive: false });
+          scopeBtn.addEventListener('click', function(e){
+              e.preventDefault();
+              toggleParamScope();
+          });
+
+          animate();
+      }
+
+      // ---------- Grid and floor ----------
+
+      function buildFloor(){
+          if(floor) floor.geometry.dispose();
+          // Invisible raycast target (never added to the scene)
+          floor = new THREE.Mesh(
+              new THREE.PlaneGeometry(window.innerWidth * 10, window.innerHeight * 10),
+              new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })
+          );
+      }
+
+      function buildGrid(){
+          if(gridLines){ scene.remove(gridLines); gridLines.geometry.dispose(); }
+          if(plusLines){ scene.remove(plusLines); plusLines.geometry.dispose(); }
+
+          var cellSize = 50;
+          var plusEvery = 3;
+          var markSize = 10;
+          var w = window.innerWidth, h = window.innerHeight;
+          var cols = Math.ceil(w / cellSize) + 1;
+          var rows = Math.ceil(h / cellSize) + 1;
+
+          var gridVertices = [];
+          var plusVertices = [];
+
+          for(var col = 0; col < cols; col++){
+              var x = col * cellSize - w / 2;
+              gridVertices.push(x, -h / 2, 0, x, h / 2, 0);
+          }
+          for(var row = 0; row < rows; row++){
+              var y = row * cellSize - h / 2;
+              gridVertices.push(-w / 2, y, 0, w / 2, y, 0);
+          }
+
+          for(var r = 0; r < rows; r += plusEvery){
+              for(var c = 0; c < cols; c += plusEvery){
+                  var px = c * cellSize - w / 2;
+                  var py = r * cellSize - h / 2;
+                  // Each arm drawn twice, 0.5px apart, for a bolder mark
+                  plusVertices.push(
+                      px - markSize, py, 0,        px + markSize, py, 0,
+                      px - markSize, py + 0.5, 0,  px + markSize, py + 0.5, 0,
+                      px, py - markSize, 0,        px, py + markSize, 0,
+                      px + 0.5, py - markSize, 0,  px + 0.5, py + markSize, 0
+                  );
+              }
+          }
+
+          gridLines = makeLines(gridVertices, 0.25);
+          plusLines = makeLines(plusVertices, 0.6);
+      }
+
+      function makeLines(vertices, opacity){
+          var geo = new THREE.BufferGeometry();
+          geo.addAttribute('position', new THREE.BufferAttribute(new Float32Array(vertices), 3));
+          var lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({
+              color: 0x00CCFF, opacity: opacity, transparent: true
+          }));
+          lines.raycast = function(){};   // never intercept interactions
+          scene.add(lines);
+          return lines;
+      }
+
+      // ---------- Drawing trains ----------
+
+      // Builds a train from `path` using the current `data` / `currentBuffer`.
+      // Returns the new train, or null if there's nothing to draw.
+      function drawWave(path){
+          if(!data || !currentBuffer || !path) return null;
+
+          var wave = new THREE.Object3D();
+          var span = 8;
+          var ampScalar = 50;
+          var depth = 0;
+          var numberOfNodes = path.getLength() / 10 * Math.sqrt(camera.zoom);
+          var step = Math.ceil(data.length / numberOfNodes);
+
+          for(var i = 0; i < numberOfNodes - 1; i++){
+              var min = 1.0;
+              var max = -1.0;
+
+              for(var j = 0; j < step; j++){
+                  var datum = data[(i * step) + j];
+                  if(datum < min) min = datum;
+                  else if(datum > max) max = datum;
+              }
+
+              var height = Math.max(5, (max - min) * ampScalar);
+              var block = new THREE.Mesh(
+                  new THREE.BoxBufferGeometry(depth, height, span),
+                  new THREE.MeshBasicMaterial({ color: 0x00ccff })
+              );
+              block.index = i;
+              block.position.copy(path.getPointAt(i / numberOfNodes));
+              block.lookAt(path.getPointAt((i + 1) / numberOfNodes));
+              wave.add(block);
+          }
+
+          wave.buffer = currentBuffer;
+          wave.path = path;
+          wave.params = defaultParams();
+
+          createTrainBus(wave);
+          applyTrainFX(wave);
+
           scene.add(wave);
+          return wave;
       }
 
       function duplicateWaveform(original){
-
           var clone = new THREE.Object3D();
 
           for(var i = 0; i < original.children.length; i++){
-              var origChild = original.children[i];
-              var boxGeometry = origChild.geometry.clone();
-              var boxMaterial = origChild.material.clone();
-              var block = new THREE.Mesh(boxGeometry, boxMaterial);
-              block.index = origChild.index;
-              block.position.copy(origChild.position);
-              block.rotation.copy(origChild.rotation);
-              block.scale.copy(origChild.scale);
+              var src = original.children[i];
+              var block = new THREE.Mesh(src.geometry.clone(), src.material.clone());
+              block.index = src.index;
+              block.position.copy(src.position);
+              block.rotation.copy(src.rotation);
+              // Don't inherit the original's hover highlight
+              block.material.color.setHex(0x00ccff);
+              block.scale.set(1, 1, 1);
               clone.add(block);
           }
 
-          // Create new audio bus for clone
-          var trainBus = context.createGain();
-          var trainFilter = context.createBiquadFilter();
-          trainFilter.type = "lowpass";
-          trainFilter.frequency.value = original.trainFilter.frequency.value;
-          var trainVolume = context.createGain();
-          trainVolume.gain.value = original.trainVolume.gain.value;
-          var trainDry = context.createGain();
-          var trainWet = context.createGain();
-          trainDry.gain.value = original.trainDry.gain.value;
-          trainWet.gain.value = original.trainWet.gain.value;
-
-          trainBus.connect(trainFilter);
-          trainFilter.connect(trainVolume);
-          trainVolume.connect(trainDry);
-          trainVolume.connect(trainWet);
-          trainDry.connect(limiter);
-          trainWet.connect(reverb);
-
-          clone.bus = trainBus;
-          clone.trainFilter = trainFilter;
-          clone.trainVolume = trainVolume;
-          clone.trainDry = trainDry;
-          clone.trainWet = trainWet;
-
           clone.buffer = original.buffer;
           clone.path = original.path;
-          clone.voice = null;
           clone.position.copy(original.position);
           clone.params = JSON.parse(JSON.stringify(original.params));
+
+          createTrainBus(clone);
+          applyTrainFX(clone);
 
           scene.add(clone);
           return clone;
       }
 
-      function getScaledPointer(interactor){
+      // ---------- Pointer helpers ----------
 
-        var pointer = new THREE.Vector2();
-        pointer.set((interactor.clientX / window.innerWidth) * 2 - 1, - (interactor.clientY / window.innerHeight) * 2 + 1);
-        return pointer;
+      function getScaledPointer(interactor){
+          return new THREE.Vector2(
+              (interactor.clientX / window.innerWidth) * 2 - 1,
+              -(interactor.clientY / window.innerHeight) * 2 + 1
+          );
       }
 
       function getInteractionPoint(scaledPointer){
-
-        var raycaster = new THREE.Raycaster();
-        raycaster.setFromCamera( scaledPointer, camera );
-
-        var intersects = raycaster.intersectObject( floor );
-
-        if(intersects.length > 0) {
-          return intersects[0].point;
-        }
+          var raycaster = new THREE.Raycaster();
+          raycaster.setFromCamera(scaledPointer, camera);
+          var hits = raycaster.intersectObject(floor);
+          return hits.length ? hits[0].point : null;
       }
 
-      function onWindowResize(){
+      // ---------- Resize ----------
 
-          camera.left = window.innerWidth / -2;
-          camera.right = window.innerWidth / 2;
-          camera.top = window.innerHeight / 2;
+      function onWindowResize(){
+          camera.left   = window.innerWidth / -2;
+          camera.right  = window.innerWidth / 2;
+          camera.top    = window.innerHeight / 2;
           camera.bottom = window.innerHeight / -2;
           camera.updateProjectionMatrix();
           renderer.setSize(window.innerWidth, window.innerHeight);
 
-          scene.remove(floor);
-          var geometry = new THREE.PlaneGeometry(window.innerWidth * 10, window.innerHeight * 10);
-          var material = new THREE.MeshBasicMaterial({ color: 0xffff00, side: THREE.DoubleSide });
-          floor = new THREE.Mesh(geometry, material);
-
-          scene.remove(gridLines);
-          scene.remove(plusLines);
+          buildFloor();
           buildGrid();
 
-          // Collect waveforms to redraw
-          var waveforms = [];
-          for (var i = scene.children.length - 1; i >= 0; i--) {
-              var child = scene.children[i];
-              if (child.buffer && child.path) {
-                  waveforms.push({
-                      buffer: child.buffer,
-                      path: child.path,
-                      voice: child.voice,
-                      position: child.position.clone(),
-                      params: child.params ? JSON.parse(JSON.stringify(child.params)) : null
-                  });
-                  scene.remove(child);
-                  i--;
-              }
-          }
-
-          for (var j = 0; j < waveforms.length; j++) {
-              currentBuffer = waveforms[j].buffer;
-              data = waveforms[j].buffer.getChannelData(0);
-              drawWave(waveforms[j].path);
-              var newWave = scene.children[scene.children.length - 1];
-              newWave.voice = waveforms[j].voice;
-              newWave.position.copy(waveforms[j].position);
-              if(waveforms[j].params) newWave.params = waveforms[j].params;
-          }
-          
           if(localMode) updateGlobalMarkers();
       }
 
-      function animate() {
+      // ---------- Render loop ----------
 
-        requestAnimationFrame( animate );
-        render();
+      function animate(){
+          requestAnimationFrame(animate);
+          render();
       }
 
-      function render() {
-
-        renderer.render(scene, camera);
+      function render(){
+          renderer.render(scene, camera);
       }
+
+      // ---------- WAV / base64 helpers ----------
 
       function audioBufferToWav(buffer){
           var numChannels = buffer.numberOfChannels;
           var sampleRate = buffer.sampleRate;
-          var format = 1; // PCM
           var bitDepth = 16;
 
           var channels = [];
-          for(var i = 0; i < numChannels; i++){
-              channels.push(buffer.getChannelData(i));
-          }
+          for(var i = 0; i < numChannels; i++) channels.push(buffer.getChannelData(i));
 
           var dataLength = channels[0].length * numChannels * (bitDepth / 8);
-          var headerLength = 44;
-          var totalLength = headerLength + dataLength;
-
-          var arrayBuffer = new ArrayBuffer(totalLength);
+          var arrayBuffer = new ArrayBuffer(44 + dataLength);
           var view = new DataView(arrayBuffer);
 
-          // WAV header
           writeString(view, 0, 'RIFF');
-          view.setUint32(4, totalLength - 8, true);
+          view.setUint32(4, 36 + dataLength, true);
           writeString(view, 8, 'WAVE');
           writeString(view, 12, 'fmt ');
           view.setUint32(16, 16, true);
-          view.setUint16(20, format, true);
+          view.setUint16(20, 1, true);   // PCM
           view.setUint16(22, numChannels, true);
           view.setUint32(24, sampleRate, true);
           view.setUint32(28, sampleRate * numChannels * (bitDepth / 8), true);
@@ -1149,15 +935,13 @@
           view.setUint32(40, dataLength, true);
 
           var offset = 44;
-          for(var i = 0; i < channels[0].length; i++){
+          for(var s = 0; s < channels[0].length; s++){
               for(var ch = 0; ch < numChannels; ch++){
-                  var sample = Math.max(-1, Math.min(1, channels[ch][i]));
-                  sample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
-                  view.setInt16(offset, sample, true);
+                  var sample = clamp(channels[ch][s], -1, 1);
+                  view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
                   offset += 2;
               }
           }
-
           return arrayBuffer;
       }
 
@@ -1172,8 +956,7 @@
           var bytes = new Uint8Array(buffer);
           var chunkSize = 8192;
           for(var i = 0; i < bytes.length; i += chunkSize){
-              var chunk = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
-              binary += String.fromCharCode.apply(null, chunk);
+              binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
           }
           return btoa(binary);
       }
@@ -1181,256 +964,202 @@
       function base64ToArrayBuffer(base64){
           var binary = atob(base64);
           var bytes = new Uint8Array(binary.length);
-          for(var i = 0; i < binary.length; i++){
-              bytes[i] = binary.charCodeAt(i);
-          }
+          for(var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
           return bytes.buffer;
       }
 
-			function saveState(){
+      // ---------- Save ----------
 
-					var stateData = {
+      function saveState(){
+          var stateData = {
+              version: 2,
               globalParams: {
-                  pitch: pitch,
+                  // Saved from the globals, not the sliders, so saving in
+                  // local mode doesn't store one train's values as global
+                  pitchSliderValue: globalPitchSliderValue,
                   attack: attack,
                   release: release,
                   density: density,
                   spread: highlightRange,
-                  filter: parseFloat(filterSlider.value),
-                  reverb: parseFloat(reverbSlider.value),
-                  globalVolumeSliderValue: parseFloat(volumeSlider.value),
-                  amp: amp
+                  filter: globalFilterValue,
+                  reverb: globalReverbValue,
+                  globalVolumeSliderValue: globalVolumeSliderValue
               },
-							buffers: {},
-							grainTrains: []
-					};
+              buffers: {},
+              grainTrains: []
+          };
 
-					var bufferMap = {};
+          var bufferIDs = [];   // parallel arrays: buffer object → ID
+          var bufferObjs = [];
 
-					for(var i = 0; i < scene.children.length; i++){
-							var child = scene.children[i];
-							if(child.buffer && child.path){
+          getTrains().forEach(function(wave){
+              if(!wave.path) return;
 
-									var bufferID = null;
-									for(var id in bufferMap){
-											if(bufferMap[id] === child.buffer){
-													bufferID = id;
-													break;
-											}
-									}
+              var idx = bufferObjs.indexOf(wave.buffer);
+              var bufferID;
+              if(idx === -1){
+                  bufferID = 'buf_' + bufferObjs.length;
+                  bufferObjs.push(wave.buffer);
+                  bufferIDs.push(bufferID);
+                  stateData.buffers[bufferID] = arrayBufferToBase64(audioBufferToWav(wave.buffer));
+              } else {
+                  bufferID = bufferIDs[idx];
+              }
 
-									if(bufferID === null){
-											bufferID = 'buf_' + Object.keys(bufferMap).length;
-											bufferMap[bufferID] = child.buffer;
+              var pathPoints = [];
+              for(var j = 0; j <= 100; j++){
+                  var pt = wave.path.getPointAt(j / 100);
+                  pathPoints.push([pt.x, pt.y, pt.z]);
+              }
 
-											var wavData = audioBufferToWav(child.buffer);
-											stateData.buffers[bufferID] = arrayBufferToBase64(wavData);
-									}
+              stateData.grainTrains.push({
+                  bufferID: bufferID,
+                  pathPoints: pathPoints,
+                  position: { x: wave.position.x, y: wave.position.y, z: wave.position.z },
+                  params: JSON.parse(JSON.stringify(wave.params))
+              });
+          });
 
-									var pathPoints = [];
-									var numPoints = 100;
-									for(var j = 0; j <= numPoints; j++){
-											var point = child.path.getPointAt(j / numPoints);
-											pathPoints.push([point.x, point.y, point.z]);
-									}
+          var blob = new Blob([JSON.stringify(stateData)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = 'session.graintrain';
+          link.click();
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+      }
 
-									var trainData = {
-											bufferID: bufferID,
-											pathPoints: pathPoints,
-											position: {
-													x: child.position.x,
-													y: child.position.y,
-													z: child.position.z
-											}
-									};
-
-									if(child.params){
-											trainData.params = JSON.parse(JSON.stringify(child.params));
-									}
-
-									stateData.grainTrains.push(trainData);
-							}
-					}
-
-					var json = JSON.stringify(stateData);
-					var blob = new Blob([json], { type: 'application/json' });
-					var url = URL.createObjectURL(blob);
-
-					var link = document.createElement('a');
-					link.href = url;
-					link.download = 'session.graintrain';
-					link.click();
-
-					URL.revokeObjectURL(url);
-			}
+      // ---------- Load ----------
 
       function loadState(){
-        context.resume();
-        document.getElementById('state-file').click();
+          ensureAudioRunning();
+          document.getElementById('state-file').click();
+      }
+
+      // Convert params from any save version to the current format
+      function migrateParams(saved){
+          var p = defaultParams();
+          if(!saved) return p;
+
+          for(var key in p){
+              if(saved[key] !== undefined) p[key] = saved[key];
+          }
+
+          // Older saves stored pitch as a ratio only
+          if(saved.pitchSemitoneOffset === undefined && saved.pitchOffset !== undefined){
+              p.pitchSemitoneOffset = Math.round(12 * Math.log2(saved.pitchOffset || 1));
+          }
+          p.pitchSemitoneOffset = clamp(p.pitchSemitoneOffset, -24, 24);
+          p.pitchOffset = Math.pow(2, p.pitchSemitoneOffset / 12);
+          return p;
+      }
+
+      function restoreGlobals(gp){
+          gp = gp || {};
+
+          // Pitch: new saves store the slider position, old saves a ratio
+          if(gp.pitchSliderValue !== undefined){
+              globalPitchSliderValue = gp.pitchSliderValue;
+          } else {
+              var semis = clamp(Math.round(12 * Math.log2(gp.pitch || 1)), -12, 12);
+              globalPitchSliderValue = semitoneToSlider(semis);
+          }
+          pitch = Math.pow(2, sliderToSemitone(globalPitchSliderValue) / 12);
+
+          if(gp.attack !== undefined)  attack = gp.attack;
+          if(gp.release !== undefined) release = gp.release;
+          if(gp.density !== undefined) density = gp.density;
+          if(gp.spread !== undefined)  highlightRange = gp.spread;
+
+          globalFilterValue = gp.filter !== undefined ? parseFloat(gp.filter) : 0;
+          globalReverbValue = gp.reverb !== undefined ? parseFloat(gp.reverb) : 0;
+
+          if(gp.globalVolumeSliderValue !== undefined){
+              globalVolumeSliderValue = parseFloat(gp.globalVolumeSliderValue);
+          } else if(gp.amp !== undefined){
+              globalVolumeSliderValue = Math.sqrt(gp.amp * 3) * 100;
+          } else {
+              globalVolumeSliderValue = 71;
+          }
+      }
+
+      function clearAllTrains(){
+          for(var i = 0; i < touches.length; i++) stopTouchVoices(touches[i]);
+          stopMouseVoices();
+          getTrains().forEach(removeTrain);
+          sliderOwner = null;
+          lastInteractedWave = null;
+          draggedObject = null;
       }
 
       document.getElementById('state-file').addEventListener('change', function(){
-				var file = this.files[0];
-				if(!file) return;
+          var file = this.files[0];
+          if(!file) return;
 
-				context.resume();
+          ensureAudioRunning();
 
-				var reader = new FileReader();
-        reader.onload = function(ev){
-            var stateData = JSON.parse(ev.target.result);
+          var reader = new FileReader();
+          reader.onload = function(ev){
+              var stateData;
+              try {
+                  stateData = JSON.parse(ev.target.result);
+              } catch(e){
+                  console.log('Could not read session file:', e);
+                  return;
+              }
 
-            for (var i = scene.children.length - 1; i >= 0; i--) {
-                var child = scene.children[i];
-                if (child && child.buffer) {
-                    if (child.voice && typeof child.voice === 'object') {
-                        for (var key in child.voice) {
-                            if (child.voice[key] && child.voice[key].stopVoice) {
-                                child.voice[key].stopVoice();
-                                child.voice[key].isPlaying = false;
-                            }
-                        }
-                    }
-                    scene.remove(child);
-                }
-            }
+              clearAllTrains();
+              restoreGlobals(stateData.globalParams);
 
-            voices = [];
-            if (scheduler) {
-                scheduler.stop();
-                scheduler = null;
-            }
-            grainPool = null;
+              // Show global values after loading
+              if(localMode) toggleParamScope();
+              else { loadGlobalToSliders(); updateGlobalMarkers(); }
 
-            var gp = stateData.globalParams;
+              var bufferIDs = Object.keys(stateData.buffers || {});
+              var decodedBuffers = {};
+              var remaining = bufferIDs.length;
+              if(remaining === 0) return;
 
-            pitch = gp.pitch;
-            attack = gp.attack;
-            release = gp.release;
-            density = gp.density;
-            highlightRange = gp.spread;
-
-            if (pitch <= 1) {
-                pitchSlider.value = (pitch - 0.5) * 100;
-            } else {
-                pitchSlider.value = pitch * 50;
-            }
-            document.getElementById("myText").innerHTML =
-                Number(pitch.toString().match(/^\d+(?:\.\d{0,2})?/));
-
-            sizeSlider.value = attack * 200;
-            densitySlider.value = density * 100;
-            spreadSlider.value = highlightRange;
-
-            filterSlider.value = gp.filter;
-            reverbSlider.value = gp.reverb;
-
-            if (gp.globalVolumeSliderValue !== undefined && gp.globalVolumeSliderValue !== null) {
-                volumeSlider.value = gp.globalVolumeSliderValue;
-            } else if (gp.amp !== undefined && gp.amp !== null) {
-                volumeSlider.value = Math.sqrt(gp.amp * 3) * 100;
-            } else {
-                volumeSlider.value = 71;
-            }
-
-            globalFilterValue = parseFloat(filterSlider.value);
-            globalReverbValue = parseFloat(reverbSlider.value);
-            globalVolumeSliderValue = parseFloat(volumeSlider.value);
-
-            amp = Math.pow((globalVolumeSliderValue / 100), 2) / 3;
-
-            var decodedBuffers = {};
-            var bufferIDs = Object.keys(stateData.buffers || {});
-            var decodeCount = 0;
-
-            if (bufferIDs.length === 0) return;
-
-            for (var b = 0; b < bufferIDs.length; b++) {
-                (function(bufferID){
-                    var wavArrayBuffer = base64ToArrayBuffer(stateData.buffers[bufferID]);
-
-                    context.decodeAudioData(
-                        wavArrayBuffer,
-                        function(buffer){
-                            decodedBuffers[bufferID] = buffer;
-                            decodeCount++;
-                            if (decodeCount === bufferIDs.length) {
-                                buildGrainTrains(stateData, decodedBuffers);
-                            }
-                        },
-                        function(error){
-                            console.log('Error decoding buffer:', bufferID, error);
-                            decodeCount++;
-                            if (decodeCount === bufferIDs.length) {
-                                buildGrainTrains(stateData, decodedBuffers);
-                            }
-                        }
-                    );
-                })(bufferIDs[b]);
-            }
-        };
-				reader.readAsText(file);
-
-				this.value = '';
-			}, false);
+              bufferIDs.forEach(function(bufferID){
+                  var wav = base64ToArrayBuffer(stateData.buffers[bufferID]);
+                  context.decodeAudioData(wav, function(buffer){
+                      decodedBuffers[bufferID] = buffer;
+                      if(--remaining === 0) buildGrainTrains(stateData, decodedBuffers);
+                  }, function(error){
+                      console.log('Error decoding buffer:', bufferID, error);
+                      if(--remaining === 0) buildGrainTrains(stateData, decodedBuffers);
+                  });
+              });
+          };
+          reader.readAsText(file);
+          this.value = '';   // allow loading the same file again
+      }, false);
 
       function buildGrainTrains(stateData, decodedBuffers){
-
-          function applyTrainFXFromGlobals(wave){
-              if(!wave || !wave.params) return;
-
-              if(wave.trainFilter){
-                  var fOff = wave.params.filterOffset || 0;
-                  var f = Math.max(0, Math.min(100, globalFilterValue + fOff));
-                  wave.trainFilter.frequency.value = logarithmicSlider(100 - f);
-              }
-
-              if(wave.trainDry && wave.trainWet){
-                  var rOff = wave.params.reverbOffset || 0;
-                  var r = Math.max(0, Math.min(100, globalReverbValue + rOff));
-                  var normalized = r / 100;
-                  wave.trainDry.gain.value = normalized <= 0.5 ? 1 : 1 - ((normalized - 0.5) * 2);
-                  wave.trainWet.gain.value = normalized;
-              }
-
-              if(wave.trainVolume){
-                  var vOff = wave.params.volumeOffset || 0;
-                  var v = Math.max(0, Math.min(100, globalVolumeSliderValue + vOff));
-                  var actualAmp = Math.pow((v / 100), 2) / 3;
-                  wave.trainVolume.gain.value = actualAmp;
-              }
-          }
-
-          for (var t = 0; t < (stateData.grainTrains || []).length; t++) {
-              var trainData = stateData.grainTrains[t];
+          (stateData.grainTrains || []).forEach(function(trainData){
               var buffer = decodedBuffers[trainData.bufferID];
-
-              if (!buffer) continue;
+              if(!buffer || !trainData.pathPoints || trainData.pathPoints.length < 2) return;
 
               currentBuffer = buffer;
               data = buffer.getChannelData(0);
 
-              var vectors = [];
-              for (var p = 0; p < trainData.pathPoints.length; p++) {
-                  var pt = trainData.pathPoints[p];
-                  vectors.push(new THREE.Vector3(pt[0], pt[1], pt[2]));
-              }
-              var path = new THREE.CatmullRomCurve3(vectors);
+              var vectors = trainData.pathPoints.map(function(pt){
+                  return new THREE.Vector3(pt[0], pt[1], pt[2]);
+              });
 
-              drawWave(path);
+              var wave = drawWave(new THREE.CatmullRomCurve3(vectors));
+              if(!wave) return;
 
-              var wave = scene.children[scene.children.length - 1];
-
-              wave.position.set(trainData.position.x, trainData.position.y, trainData.position.z);
-
-              if (trainData.params) {
-                  wave.params = trainData.params;
-              }
-
-              applyTrainFXFromGlobals(wave);
-
-              waveformPaths.push(path);
-          }
+              var pos = trainData.position || { x: 0, y: 0, z: 0 };
+              wave.position.set(pos.x, pos.y, pos.z);
+              wave.params = migrateParams(trainData.params);
+              applyTrainFX(wave);
+          });
       }
+
+      // ---------- Start ----------
+
+      init();
 
     </script>
     </div>

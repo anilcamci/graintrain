@@ -1,47 +1,124 @@
-let touches = [];
+var touches = [];
 
-function onTouchStart(event){
-    if (event.target.closest('.buttonArray') || event.target.closest('#sliderArray')) return;
-    event.preventDefault();
-    
-    if(context.state !== "running"){
-        context = new AudioContext({ latencyHint: 'playback' });
-        
-        master = context.createGain();
+// Helpers
+function findTouchIndex(identifier){
+    for(var i = 0; i < touches.length; i++){
+        if(touches[i].identifier === identifier) return i;
+    }
+    return -1;
+}
 
-        limiter = context.createDynamicsCompressor();
-        limiter.threshold.value = -1;
-        limiter.knee.value = 1;
-        limiter.ratio.value = 20;
-        limiter.attack.value = 0.001;
-        limiter.release.value = 0.05;
+// Effective highlight/grain spread for a train (global + local offset), as an integer
+function getTrainSpread(parent){
+    if(parent && parent.params){
+        return Math.ceil(Math.max(1, Math.min(10, highlightRange + (parent.params.spreadOffset || 0))));
+    }
+    return Math.ceil(highlightRange);
+}
 
-        reverb = context.createConvolver();
-        loadImpulse();
+// Revive the existing context instead of replacing it, so train buses stay valid
+function ensureAudioRunning(){
+    if(context.state === 'closed'){
+        rebuildAudioContext();
+    } else if(context.state !== 'running'){
+        context.resume().catch(function(){
+            rebuildAudioContext();
+        });
+    }
+}
 
-        master.connect(limiter);
-        limiter.connect(context.destination);
-        reverb.connect(limiter);
+function stopTouchVoices(touch){
+    for(var key in touch.voices){
+        if(touch.voices[key]) touch.voices[key].stopVoice();
+    }
+    touch.voices = {};
+}
 
-        grainPool = null;
-        scheduler = null;
+function clearTouchHighlights(touch){
+    for(var k = 0; k < touch.previouslyIntersected.length; k++){
+        var hit = touch.previouslyIntersected[k];
+        if(!hit || !hit.parent) continue;
+
+        var parent = hit.parent;
+        // Clear exactly the range that was painted
+        var spread = touch.paintedSpreadByUUID[parent.uuid] || getTrainSpread(parent);
+
+        for(var s = -spread; s <= spread; s++){
+            var id = Math.max(Math.min(hit.index - s, parent.children.length - 1), 0);
+            var block = parent.children[id];
+            if(block){
+                block.material.color.setHex(0x00ccff);
+                block.scale.z = 1;
+            }
+        }
+    }
+    touch.previouslyIntersected = [];
+}
+
+// Fully remove a train: stop all voices, clear references, release audio nodes.
+// Not touch-specific, so mouse.js can use it too.
+function removeTrain(wave){
+    // Touch voices and references
+    for(var i = 0; i < touches.length; i++){
+        var t = touches[i];
+        for(var key in t.voices){
+            if(key.indexOf(wave.uuid) === 0){
+                t.voices[key].stopVoice();
+                delete t.voices[key];
+            }
+        }
+        t.previouslyIntersected = t.previouslyIntersected.filter(function(b){
+            return b.parent !== wave;
+        });
+        if(t.draggedObject === wave) t.draggedObject = null;
     }
 
-    if (!isTouchInterface) isTouchInterface = true;
+    // Mouse voices
+    if(wave.voice && typeof wave.voice === 'object'){
+        for(var k in wave.voice){
+            if(wave.voice[k] && wave.voice[k].stopVoice) wave.voice[k].stopVoice();
+        }
+    }
+    wave.voice = null;
+
+    var idx = previouslyIntersectedParents.indexOf(wave);
+    if(idx !== -1) previouslyIntersectedParents.splice(idx, 1);
+
+    // Stale local-mode references
+    if(sliderOwner === wave) sliderOwner = null;
+    if(lastInteractedWave === wave) lastInteractedWave = null;
+
+    // Release the per-train audio chain
+    try { if(wave.trainDry) wave.trainDry.disconnect(); } catch(e) {}
+    try { if(wave.trainWet) wave.trainWet.disconnect(); } catch(e) {}
+    try { if(wave.bus) wave.bus.disconnect(); } catch(e) {}
+
+    scene.remove(wave);
+}
+
+// Touch Handlers
+function onTouchStart(event){
+    event.preventDefault();
+    ensureAudioRunning();
+
+    isTouchInterface = true;
+
+    // New gesture: the first train touched claims the sliders in local mode
+    if(touches.length === 0) sliderOwner = null;
 
     for(var i = 0; i < event.changedTouches.length; i++){
+        var ct = event.changedTouches[i];
 
-        let scaledPointer = getScaledPointer(event.changedTouches[i]);
-        let raycaster = new THREE.Raycaster();
+        var scaledPointer = getScaledPointer(ct);
+        var raycaster = new THREE.Raycaster();
         raycaster.setFromCamera(scaledPointer, camera);
 
-        // Create a tracked touch object with its own state
         var trackedTouch = {
-            identifier: event.changedTouches[i].identifier,
+            identifier: ct.identifier,
             raycaster: raycaster,
             previouslyIntersected: [],
             paintedSpreadByUUID: {},
-            voices: {},           // keyed by parent.uuid
+            voices: {},
             interactionPoint: null,
             interactionOffset: null,
             draggedObject: null
@@ -49,22 +126,24 @@ function onTouchStart(event){
 
         touches.push(trackedTouch);
 
-        if(addMode){
-            waveformPath.beginAt(getInteractionPoint(scaledPointer));
+        if(addMode && waveformPath.points.length === 0){
+            var startPoint = getInteractionPoint(scaledPointer);
+            if(startPoint) waveformPath.beginAt(startPoint);
         }
 
         if(moveMode || duplicateMode){
-            var intersects = trackedTouch.raycaster.intersectObject(floor);
-            trackedTouch.interactionPoint = intersects[0].point;
-            trackedTouch.interactionOffset = intersects[0].point;
-            intersects = trackedTouch.raycaster.intersectObjects(scene.children, true);
-            if (intersects.length) {
-                if(intersects[0].object.parent.buffer){
-                    if(duplicateMode){
-                        trackedTouch.draggedObject = duplicateWaveform(intersects[0].object.parent);
-                    } else {
-                        trackedTouch.draggedObject = intersects[0].object.parent;
-                    }
+            var floorHits = raycaster.intersectObject(floor);
+            if(floorHits.length){
+                trackedTouch.interactionPoint = floorHits[0].point.clone();
+                trackedTouch.interactionOffset = floorHits[0].point.clone();
+            }
+
+            var hits = raycaster.intersectObjects(scene.children, true);
+            for(var h = 0; h < hits.length; h++){
+                var wave = hits[h].object.parent;
+                if(wave && wave.buffer){
+                    trackedTouch.draggedObject = duplicateMode ? duplicateWaveform(wave) : wave;
+                    break;
                 }
             }
         }
@@ -73,241 +152,174 @@ function onTouchStart(event){
     }
 }
 
-function onTouchEnd(event){
-    if (event.target.closest('.buttonArray') || event.target.closest('#sliderArray')) return;
+function onTouchMove(event){
     event.preventDefault();
+
     for(var i = 0; i < event.changedTouches.length; i++){
-        for(var j = 0; j < touches.length; j++){
-            if(event.changedTouches[i].identifier == touches[j].identifier){
+        var ct = event.changedTouches[i];
+        var index = findTouchIndex(ct.identifier);
+        if(index === -1) continue;
 
-                var touch = touches[j];
+        var touch = touches[index];
+        touch.raycaster.setFromCamera(getScaledPointer(ct), camera);
 
-                // Stop all voices owned by this specific touch
-                for(var key in touch.voices){
-                    if(touch.voices[key]){
-                        touch.voices[key].stopVoice();
-                        touch.voices[key].isPlaying = false;
-                    }
-                }
-
-                // Reset visual highlighting
-                for(var k = 0; k < touch.previouslyIntersected.length; k++){
-                    var hit = touch.previouslyIntersected[k];
-                    if(!hit || !hit.parent) continue;
-
-                    var parent = hit.parent;
-                    var uuid = parent.uuid;
-
-                    var prevSpread = (touch.paintedSpreadByUUID && touch.paintedSpreadByUUID[uuid]) ?
-                        touch.paintedSpreadByUUID[uuid] :
-                        Math.ceil(highlightRange);
-
-                    for(var l = -prevSpread; l < prevSpread + 1; l++){
-                        var previousID = Math.max(Math.min(
-                            hit.index - l,
-                            parent.children.length - 1
-                        ), 0);
-
-                        if(parent.children[previousID]){
-                            parent.children[previousID].material.color.setHex(0x00ccff);
-                            parent.children[previousID].scale.z = 1;
-                        }
-                    }
-                }
-
-                // Clear per-touch paint state
-                touch.previouslyIntersected = [];
-                touch.paintedSpreadByUUID = {};
-
-                touches.splice(j, 1);
-                if(touches.length === 0 && localMode){
-                    sliderOwner = null;
-                }
-                
-                break;
-            }
+        var floorHits = touch.raycaster.intersectObject(floor);
+        if(floorHits.length){
+            touch.interactionPoint = floorHits[0].point.clone();
         }
+
+        touchWave(touch);
+    }
+
+    // Draw with the first moving finger only, once per event
+    if(addMode && event.changedTouches.length && waveformPath.points.length > 0){
+        var point = getInteractionPoint(getScaledPointer(event.changedTouches[0]));
+        if(point) waveformPath.addPoint(point);
+    }
+}
+
+function onTouchEnd(event){
+    event.preventDefault();
+    ensureAudioRunning(); // iOS often treats touchend as the unlocking gesture
+
+    for(var i = 0; i < event.changedTouches.length; i++){
+        var index = findTouchIndex(event.changedTouches[i].identifier);
+        if(index === -1) continue;
+
+        var touch = touches[index];
+
+        stopTouchVoices(touch);
+        clearTouchHighlights(touch);
+        touch.paintedSpreadByUUID = {};
 
         if(duplicateMode && touch.draggedObject){
             touch.draggedObject = null;
             toggleDuplicateMode();
         }
+
+        touches.splice(index, 1);
     }
 
-    if(addMode){
-        var obj = waveformPath.createObject();
-        waveformPaths.push(obj.spline);
-        drawWave(obj.spline);
-        toggleAddMode();
-    }
-}
-
-function onTouchMove(event){
-    if (event.target.closest('.buttonArray') || event.target.closest('#sliderArray')) return;
-    event.preventDefault();
-    for(var i = 0; i < event.changedTouches.length; i++){
-        for(var j = 0; j < touches.length; j++){
-            if(event.changedTouches[i].identifier == touches[j].identifier){
-                let scaledPointer = getScaledPointer(event.changedTouches[i]);
-                touches[j].raycaster.setFromCamera(scaledPointer, camera);
-                var intersects = touches[j].raycaster.intersectObject(floor);
-                touches[j].interactionPoint = intersects[0].point;
-                touchWave(touches[j]);
-            }
-        }
-
-        if(addMode){
-            var touch = event.changedTouches[0];
-            let scaledPointer = getScaledPointer(touch);
-            waveformPath.addPoint(getInteractionPoint(scaledPointer));
+    // Finish drawing once all fingers are lifted
+    if(addMode && touches.length === 0){
+        if(data && waveformPath.points.length >= 2){
+            var obj = waveformPath.createObject();
+            waveformPaths.push(obj.spline);
+            drawWave(obj.spline);
+            toggleAddMode();
+        } else {
+            // A tap, or no sound file decoded yet: discard and stay in add mode
+            waveformPath.clear();
         }
     }
 }
 
+// Interaction
 function touchWave(touch){
+
+    if(moveMode || duplicateMode){
+        if(!touch.draggedObject || !touch.interactionPoint || !touch.interactionOffset) return;
+
+        var dx = touch.interactionPoint.x - touch.interactionOffset.x;
+        var dy = touch.interactionPoint.y - touch.interactionOffset.y;
+        touch.interactionOffset.x = touch.interactionPoint.x;
+        touch.interactionOffset.y = touch.interactionPoint.y;
+        touch.draggedObject.position.x += dx;
+        touch.draggedObject.position.y += dy;
+        return;
+    }
+
+    if(addMode) return;
 
     var intersects = touch.raycaster.intersectObjects(scene.children, true);
 
-    if(moveMode || duplicateMode){
-        const dx = touch.interactionPoint.x - touch.interactionOffset.x;
-        const dy = touch.interactionPoint.y - touch.interactionOffset.y;
-        touch.interactionOffset.x = touch.interactionPoint.x;
-        touch.interactionOffset.y = touch.interactionPoint.y;
-        if(touch.draggedObject){
-            touch.draggedObject.position.x += dx;
-            touch.draggedObject.position.y += dy;
-        }
-    } else if(!addMode){
+    clearTouchHighlights(touch);
 
-        // Reset previously painted interactions
-        for(var j = 0; j < touch.previouslyIntersected.length; j++){
-            if(!touch.previouslyIntersected[j] || !touch.previouslyIntersected[j].parent) continue;
-            var parent = touch.previouslyIntersected[j].parent;
+    // Group hits by train
+    var parentHits = {};
 
-            var prevSpread = touch.paintedSpreadByUUID && touch.paintedSpreadByUUID[parent.uuid] ?
-                touch.paintedSpreadByUUID[parent.uuid] :
-                (parent.params ? Math.ceil(Math.max(1, highlightRange + parent.params.spreadOffset)) : Math.ceil(highlightRange));
+    for(var l = 0; l < intersects.length; l++){
+        var intersected = intersects[l].object;
+        var parent = intersected.parent;
+        if(!parent || !parent.buffer) continue;
 
-            for(var i = -prevSpread; i < prevSpread + 1; i++){
-                var previousID = Math.max(Math.min(
-                    touch.previouslyIntersected[j].index - i,
-                    parent.children.length - 1
-                ), 0);
-
-                if(parent.children[previousID]){
-                    parent.children[previousID].material.color.setHex(0x00ccff);
-                    parent.children[previousID].scale.z = 1;
-                }
-            }
-        }
-        touch.previouslyIntersected = [];
-
-        // Group intersections by parent, collecting all hit indices
-        var parentHits = {};
-
-        for(var l = 0; l < intersects.length; l++){
-            if(!intersects[l].object.parent.buffer) continue;
-
-            var intersected = intersects[l].object;
-            var parentUUID = intersected.parent.uuid;
-
-            // Handle delete mode immediately and return
-            if(deleteMode){
-                // Stop any active voices for this touch on this parent
-                for(var key in touch.voices){
-                    if(key.indexOf(parentUUID) === 0){
-                        touch.voices[key].stopVoice();
-                        touch.voices[key].isPlaying = false;
-                        delete touch.voices[key];
-                    }
-                }
-                scene.remove(intersected.parent);
-                toggleDeleteMode();
-                return;
-            }
-
-            lastInteractedWave = intersected.parent;
-            if(localMode && sliderOwner === null && lastInteractedWave.params){
-                sliderOwner = lastInteractedWave;
-                loadParamsToSliders(sliderOwner.params);
-            }
-
-            if(!parentHits[parentUUID]){
-                parentHits[parentUUID] = {
-                    parent: intersected.parent,
-                    hits: []
-                };
-            }
-            parentHits[parentUUID].hits.push(intersected);
-
-            var localSpread = intersected.parent.params ?
-                Math.ceil(Math.max(1, highlightRange + intersected.parent.params.spreadOffset)) :
-                Math.ceil(highlightRange);
-            touch.paintedSpreadByUUID[intersected.parent.uuid] = localSpread;
-
-            for(var i = -localSpread; i < localSpread + 1; i++){
-                var gradient = (localSpread - Math.abs(i)) / 7;
-                var ID = Math.max(Math.min(
-                    intersected.index - i,
-                    intersected.parent.children.length - 1
-                ), 0);
-
-                if(intersected.parent.children[ID]){
-                    intersected.parent.children[ID].material.color.setRGB(gradient * 2, gradient * 0.8, 0.655);
-                    intersected.parent.children[ID].scale.z = 1.2 + gradient;
-                }
-            }
-
-            touch.previouslyIntersected.push(intersected);
+        if(deleteMode){
+            removeTrain(parent);
+            toggleDeleteMode();
+            return;
         }
 
-        // For each parent, assign voices to each hit region
-        var currentVoiceKeys = [];
+        lastInteractedWave = parent;
+        if(localMode && sliderOwner === null && parent.params){
+            sliderOwner = parent;
+            loadParamsToSliders(sliderOwner.params);
+        }
 
-        for(var uuid in parentHits){
-            var hits = parentHits[uuid].hits;
+        if(!parentHits[parent.uuid]){
+            parentHits[parent.uuid] = { parent: parent, hits: [] };
+        }
+        parentHits[parent.uuid].hits.push(intersected);
 
-            // Sort hits by index to get stable ordering
-            hits.sort(function(a, b){ return a.index - b.index; });
+        // Paint highlight using this train's effective spread
+        var spread = getTrainSpread(parent);
+        touch.paintedSpreadByUUID[parent.uuid] = spread;
 
-            // Group nearby hits (within highlightRange) into single regions
-            var regions = [];
-            var currentRegion = [hits[0]];
-
-            for(var h = 1; h < hits.length; h++){
-                if(hits[h].index - currentRegion[currentRegion.length - 1].index <= highlightRange * 2){
-                    currentRegion.push(hits[h]);
-                } else {
-                    regions.push(currentRegion);
-                    currentRegion = [hits[h]];
-                }
-            }
-            regions.push(currentRegion);
-
-            // Each region gets a voice keyed by parent UUID and region index
-            for(var r = 0; r < regions.length; r++){
-                var regionCenter = regions[r][Math.floor(regions[r].length / 2)];
-                // Round to nearest chunk so small movements don't change the key
-                var stableIndex = Math.round(regionCenter.index / highlightRange) * highlightRange;
-                var voiceKey = uuid + '_' + stableIndex;
-                currentVoiceKeys.push(voiceKey);
-
-                if(!touch.voices[voiceKey]){
-                    touch.voices[voiceKey] = new voice();
-                    touch.voices[voiceKey].playVoice(regionCenter);
-                } else {
-                    touch.voices[voiceKey].intersectedBlock = regionCenter;
-                }
+        for(var s = -spread; s <= spread; s++){
+            var gradient = (spread - Math.abs(s)) / 7;
+            var id = Math.max(Math.min(intersected.index - s, parent.children.length - 1), 0);
+            var block = parent.children[id];
+            if(block){
+                block.material.color.setRGB(gradient * 2, gradient * 0.8, 0.655);
+                block.scale.z = 1.2 + gradient;
             }
         }
 
-        // Stop voices no longer active
-        for(var key in touch.voices){
-            if(currentVoiceKeys.indexOf(key) === -1){
-                touch.voices[key].stopVoice();
-                touch.voices[key].isPlaying = false;
-                delete touch.voices[key];
+        touch.previouslyIntersected.push(intersected);
+    }
+
+    // One voice per crossing region on each train
+    var currentVoiceKeys = [];
+
+    for(var uuid in parentHits){
+        var hits = parentHits[uuid].hits;
+        var regionSpread = getTrainSpread(parentHits[uuid].parent);
+
+        hits.sort(function(a, b){ return a.index - b.index; });
+
+        var regions = [];
+        var currentRegion = [hits[0]];
+
+        for(var h = 1; h < hits.length; h++){
+            if(hits[h].index - currentRegion[currentRegion.length - 1].index <= regionSpread * 2){
+                currentRegion.push(hits[h]);
+            } else {
+                regions.push(currentRegion);
+                currentRegion = [hits[h]];
             }
+        }
+        regions.push(currentRegion);
+
+        for(var r = 0; r < regions.length; r++){
+            var regionCenter = regions[r][Math.floor(regions[r].length / 2)];
+            // Key by position on the train so small movements don't restart the voice
+            var stableIndex = Math.round(regionCenter.index / regionSpread) * regionSpread;
+            var voiceKey = uuid + '_' + stableIndex;
+            currentVoiceKeys.push(voiceKey);
+
+            if(!touch.voices[voiceKey]){
+                touch.voices[voiceKey] = new voice();
+                touch.voices[voiceKey].playVoice(regionCenter);
+            } else {
+                touch.voices[voiceKey].intersectedBlock = regionCenter;
+            }
+        }
+    }
+
+    // Stop voices for regions no longer touched
+    for(var key in touch.voices){
+        if(currentVoiceKeys.indexOf(key) === -1){
+            touch.voices[key].stopVoice();
+            delete touch.voices[key];
         }
     }
 }
