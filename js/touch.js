@@ -8,6 +8,71 @@ function findTouchIndex(identifier){
     return -1;
 }
 
+// A touch in move mode that holds a train and isn't already in a pinch
+function findUnpairedHolder(exclude){
+    for(var i = 0; i < touches.length; i++){
+        var t = touches[i];
+        if(t !== exclude && t.draggedObject && !t.gesture && t.interactionPoint) return t;
+    }
+    return null;
+}
+
+function resetGestureBaseline(g){
+    var pa = g.a.interactionPoint, pb = g.b.interactionPoint;
+    g.lastMid = { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 };
+    g.lastDist = Math.hypot(pb.x - pa.x, pb.y - pa.y);
+    g.lastAngle = Math.atan2(pb.y - pa.y, pb.x - pa.x);
+}
+
+function startMoveGesture(holder, partner){
+    if(!holder.interactionPoint || !partner.interactionPoint) return;
+    var g = { wave: holder.draggedObject, a: holder, b: partner };
+    resetGestureBaseline(g);
+    holder.gesture = g;
+    partner.gesture = g;
+}
+
+// Two fingers: translate by the midpoint, then rotate/scale about it
+function updateMoveGesture(g){
+    if(!g.wave.parent) return;   // train was removed
+    var pa = g.a.interactionPoint, pb = g.b.interactionPoint;
+    if(!pa || !pb) return;
+
+    var mid = { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 };
+    var dist = Math.hypot(pb.x - pa.x, pb.y - pa.y);
+    var angle = Math.atan2(pb.y - pa.y, pb.x - pa.x);
+
+    g.wave.position.x += mid.x - g.lastMid.x;
+    g.wave.position.y += mid.y - g.lastMid.y;
+
+    var dAngle = angle - g.lastAngle;
+    if(dAngle > Math.PI) dAngle -= 2 * Math.PI;
+    if(dAngle < -Math.PI) dAngle += 2 * Math.PI;
+
+    var factor = g.lastDist > 1 ? dist / g.lastDist : 1;
+    transformTrainAbout(g.wave, mid, dAngle, factor);
+
+    g.lastMid = mid;
+    g.lastDist = dist;
+    g.lastAngle = angle;
+}
+
+// When one finger lifts, the other keeps dragging without a jump
+function endMoveGesture(lifted){
+    var g = lifted.gesture;
+    if(!g) return;
+
+    var remaining = (g.a === lifted) ? g.b : g.a;
+    lifted.gesture = null;
+    remaining.gesture = null;
+
+    remaining.draggedObject = g.wave.parent ? g.wave : null;
+    if(remaining.interactionPoint){
+        remaining.interactionOffset = remaining.interactionPoint.clone();
+    }
+    lifted.draggedObject = null;
+}
+
 // Effective highlight/grain spread for a train (global + local offset), as an integer
 function getTrainSpread(parent){
     if(parent && parent.params){
@@ -117,7 +182,8 @@ function onTouchStart(event){
             voices: {},
             interactionPoint: null,
             interactionOffset: null,
-            draggedObject: null
+            draggedObject: null,
+            gesture: null
         };
 
         touches.push(trackedTouch);
@@ -134,13 +200,21 @@ function onTouchStart(event){
                 trackedTouch.interactionOffset = floorHits[0].point.clone();
             }
 
+            var hitWave = null;
             var hits = raycaster.intersectObjects(scene.children, true);
             for(var h = 0; h < hits.length; h++){
                 var wave = hits[h].object.parent;
-                if(wave && wave.buffer){
-                    trackedTouch.draggedObject = duplicateMode ? duplicateWaveform(wave) : wave;
-                    break;
-                }
+                if(wave && wave.buffer){ hitWave = wave; break; }
+            }
+
+            // Move mode: a second finger on empty space or the same train
+            // pairs with the finger holding a train to pinch and rotate it
+            var holder = moveMode ? findUnpairedHolder(trackedTouch) : null;
+
+            if(holder && (!hitWave || hitWave === holder.draggedObject)){
+                startMoveGesture(holder, trackedTouch);
+            } else if(hitWave){
+                trackedTouch.draggedObject = duplicateMode ? duplicateWaveform(hitWave) : hitWave;
             }
         }
 
@@ -177,7 +251,7 @@ function onTouchMove(event){
 
 function onTouchEnd(event){
     event.preventDefault();
-    if(context.state !== 'running') context.resume();
+    ensureAudioRunning();
 
     for(var i = 0; i < event.changedTouches.length; i++){
         var index = findTouchIndex(event.changedTouches[i].identifier);
@@ -185,6 +259,7 @@ function onTouchEnd(event){
 
         var touch = touches[index];
 
+        endMoveGesture(touch);
         stopTouchVoices(touch);
         clearTouchHighlights(touch);
         touch.paintedSpreadByUUID = {};
@@ -205,7 +280,6 @@ function onTouchEnd(event){
             drawWave(obj.spline);
             toggleAddMode();
         } else {
-            // A tap, or no sound file decoded yet: discard and stay in add mode
             waveformPath.clear();
         }
     }
@@ -215,6 +289,10 @@ function onTouchEnd(event){
 function touchWave(touch){
 
     if(moveMode || duplicateMode){
+        if(touch.gesture){
+            updateMoveGesture(touch.gesture);
+            return;
+        }
         if(!touch.draggedObject || !touch.interactionPoint || !touch.interactionOffset) return;
 
         var dx = touch.interactionPoint.x - touch.interactionOffset.x;

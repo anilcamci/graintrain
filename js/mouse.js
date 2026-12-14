@@ -8,7 +8,8 @@ var interactionOffset = null;
 
 var mouseState = {
     voices: {},       // keyed by uuid + '_' + stableIndex, same scheme as touch
-    highlighted: []   // { block, spread } painted on the last move
+    highlighted: [],   // { block, spread } painted on the last move
+    lastPointer: null   // last cursor position, used as the gesture pivot
 };
 
 // Helpers
@@ -68,6 +69,7 @@ function onMouseDown(event){
     mousePressed = true;
 
     var scaledPointer = getScaledPointer(event);
+    mouseState.lastPointer = scaledPointer;
 
     if(addMode){
         var startPoint = getInteractionPoint(scaledPointer);
@@ -254,4 +256,65 @@ function interactWithWave(scaledPointer){
             delete mouseState.voices[key];
         }
     }
+}
+
+// ---------- Trackpad gestures (move mode) ----------
+
+// Applies to the train being dragged, otherwise the train under the cursor
+function applyDesktopGesture(scaledPointer, dRotation, scaleFactor){
+    if(!moveMode || isTouchInterface || !scaledPointer) return;
+
+    var wave = (draggedObject && draggedObject.parent) ? draggedObject : firstTrainAt(scaledPointer);
+    if(!wave) return;
+
+    var pivot = getInteractionPoint(scaledPointer);
+    if(pivot) transformTrainAbout(wave, pivot, dRotation, scaleFactor);
+}
+
+// Safari: native pinch and rotate gestures
+var safariGesture = null;
+
+function onGestureStart(e){
+    e.preventDefault();   // stop page zoom
+    if(isTouchInterface) return;   // iOS: touch handlers own gestures
+    safariGesture = { scale: 1, rotation: 0 };
+}
+
+function onGestureChange(e){
+    e.preventDefault();
+    if(isTouchInterface || !safariGesture || safariGesture.scale <= 0) return;
+
+    var factor = e.scale / safariGesture.scale;
+    // Safari reports clockwise degrees; Three.js uses counterclockwise radians
+    var dRot = -(e.rotation - safariGesture.rotation) * Math.PI / 180;
+
+    safariGesture.scale = e.scale;
+    safariGesture.rotation = e.rotation;
+
+    applyDesktopGesture(mouseState.lastPointer, dRot, factor);
+}
+
+function onGestureEnd(e){
+    e.preventDefault();
+    safariGesture = null;
+}
+
+// Chrome/Firefox: trackpad pinch arrives as ctrl + wheel.
+// Option/Alt + scroll rotates (these browsers don't expose rotation).
+function onWheel(e){
+    if(isTouchInterface) return;
+
+    var pinch = e.ctrlKey;
+    var rotate = e.altKey && !pinch;
+    if(!pinch && !rotate) return;
+
+    e.preventDefault();          // stop browser zoom on the canvas
+    if(safariGesture) return;    // Safari is already handling this gesture
+
+    var delta = e.deltaY || e.deltaX;
+    if(e.deltaMode === 1) delta *= 16;   // lines to pixels
+
+    var pointer = getScaledPointer(e);
+    if(pinch) applyDesktopGesture(pointer, 0, Math.exp(-delta * 0.01));
+    else      applyDesktopGesture(pointer, -delta * 0.004, 1);
 }

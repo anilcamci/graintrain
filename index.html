@@ -352,6 +352,28 @@
           return trains;
       }
 
+			var MIN_TRAIN_SCALE = 0.3;
+			var MAX_TRAIN_SCALE = 3;
+
+			// Rotate and/or scale a train about a world-space pivot (finger midpoint
+			// or cursor), so the point under the gesture stays put.
+			// dRotation is in radians (counterclockwise positive); scaleFactor multiplies the current scale.
+			function transformTrainAbout(wave, pivot, dRotation, scaleFactor){
+					var oldScale = wave.scale.x;
+					var newScale = clamp(oldScale * scaleFactor, MIN_TRAIN_SCALE, MAX_TRAIN_SCALE);
+					var s = newScale / oldScale;   // effective factor after clamping
+
+					var dx = wave.position.x - pivot.x;
+					var dy = wave.position.y - pivot.y;
+					var cos = Math.cos(dRotation);
+					var sin = Math.sin(dRotation);
+
+					wave.position.x = pivot.x + (dx * cos - dy * sin) * s;
+					wave.position.y = pivot.y + (dx * sin + dy * cos) * s;
+					wave.rotation.z += dRotation;
+					wave.scale.set(newScale, newScale, newScale);
+			}
+
       // Build a train's audio chain: bus → filter → volume → dry → limiter
       //                                                   → wet → reverb → limiter
       function createTrainBus(wave){
@@ -706,6 +728,10 @@
           canvas.addEventListener('touchmove', onTouchMove, false);
           canvas.addEventListener('touchend', onTouchEnd, false);
           canvas.addEventListener('touchcancel', onTouchEnd, false);
+					canvas.addEventListener('wheel', onWheel, { passive: false });
+					canvas.addEventListener('gesturestart', onGestureStart, false);    // Safari
+					canvas.addEventListener('gesturechange', onGestureChange, false);  // Safari
+					canvas.addEventListener('gestureend', onGestureEnd, false);        // Safari
           window.addEventListener('resize', onWindowResize, false);
 
           setupAudioGraph();
@@ -876,6 +902,8 @@
           clone.buffer = original.buffer;
           clone.path = original.path;
           clone.position.copy(original.position);
+					clone.rotation.z = original.rotation.z;
+					clone.scale.copy(original.scale);
           clone.params = JSON.parse(JSON.stringify(original.params));
 
           createTrainBus(clone);
@@ -1038,6 +1066,8 @@
                   bufferID: bufferID,
                   pathPoints: pathPoints,
                   position: { x: wave.position.x, y: wave.position.y, z: wave.position.z },
+									rotation: wave.rotation.z,
+									scale: wave.scale.x,
                   params: JSON.parse(JSON.stringify(wave.params))
               });
           });
@@ -1174,6 +1204,9 @@
 
               var pos = trainData.position || { x: 0, y: 0, z: 0 };
               wave.position.set(pos.x, pos.y, pos.z);
+							wave.rotation.z = trainData.rotation || 0;
+							var sc = trainData.scale || 1;
+							wave.scale.set(sc, sc, sc);
               wave.params = migrateParams(trainData.params);
               applyTrainFX(wave);
           });
