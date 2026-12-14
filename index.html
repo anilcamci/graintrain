@@ -407,6 +407,9 @@
 
           var v = clamp(globalVolumeSliderValue + (p.volumeOffset || 0), 0, 100);
           wave.trainVolume.gain.value = Math.pow(v / 100, 2) / 3;
+
+					// Non-destructive normalization (1 until the peak has been measured)
+    			wave.bus.gain.value = wave.buffer.normGain !== undefined ? wave.buffer.normGain : 1;
       }
 
       function defaultParams(){
@@ -623,31 +626,84 @@
           request.send();
       }
 
-			// Scale a buffer so its loudest sample hits `target` (0.9 ≈ -1 dBFS).
-			// All channels get the same gain, so stereo balance is preserved.
-			// Gain is capped so near-silent files don't turn into loud noise.
-			function normalizeBuffer(buffer, target, maxGain){
-					target = target || 0.9;
-					maxGain = maxGain || 20;   // +26 dB at most
+			var NORM_TARGET = 0.9;     // peak level (≈ -1 dBFS)
+			var NORM_MAX_GAIN = 20;    // cap so near-silent files don't become loud noise
+			var NORM_CHUNK = 200000;   // samples per step; small enough not to block the page
+
+			// Measures the buffer's peak in chunks, then stores buffer.normGain.
+			// The audio itself is never modified.
+			function computeNormGain(buffer){
+					if(buffer.normGain !== undefined || buffer.normPending) return;
+					buffer.normPending = true;
 
 					var peak = 0;
-					for(var ch = 0; ch < buffer.numberOfChannels; ch++){
-							var d = buffer.getChannelData(ch);
-							for(var i = 0; i < d.length; i++){
-									var a = Math.abs(d[i]);
-									if(a > peak) peak = a;
+					var ch = 0;
+					var i = 0;
+
+					function step(){
+							var end = i + NORM_CHUNK;
+							while(ch < buffer.numberOfChannels){
+									var d = buffer.getChannelData(ch);
+									var stop = Math.min(end, d.length);
+									for(; i < stop; i++){
+											var a = d[i] < 0 ? -d[i] : d[i];
+											if(a > peak) peak = a;
+									}
+									if(i < d.length){
+											setTimeout(step, 0);   // yield to the page, continue next tick
+											return;
+									}
+									ch++;
+									i = 0;
+									end = NORM_CHUNK;
 							}
-					}
-					if(peak === 0) return buffer;   // silent file: leave as is
 
-					var gain = Math.min(target / peak, maxGain);
-					if(Math.abs(gain - 1) < 0.001) return buffer;   // already normalized
+							buffer.normGain = peak > 0 ? Math.min(NORM_TARGET / peak, NORM_MAX_GAIN) : 1;
+							buffer.normPending = false;
 
-					for(var c = 0; c < buffer.numberOfChannels; c++){
-							var cd = buffer.getChannelData(c);
-							for(var j = 0; j < cd.length; j++) cd[j] *= gain;
+							// Update any trains already drawn with this buffer
+							getTrains().forEach(function(wave){
+									if(wave.buffer === buffer){
+											applyTrainFX(wave);
+											applyNormVisual(wave);
+									}
+							});
 					}
-					return buffer;
+					step();
+			}
+
+			// Sets each block's target height for its normalized level
+			function applyNormVisual(wave){
+					var gain = wave.buffer.normGain !== undefined ? wave.buffer.normGain : 1;
+					for(var i = 0; i < wave.children.length; i++){
+							var b = wave.children[i];
+							if(b.rawHeight === undefined) continue;
+							var target = Math.max(5, b.rawHeight * gain);
+							b.targetScaleY = target / b.baseHeight;
+					}
+					if(growingTrains.indexOf(wave) === -1) growingTrains.push(wave);
+			}
+
+			// Trains whose blocks are animating toward their normalized height
+			var growingTrains = [];
+
+			function updateGrowingTrains(){
+					for(var t = growingTrains.length - 1; t >= 0; t--){
+							var wave = growingTrains[t];
+							var done = true;
+							for(var i = 0; i < wave.children.length; i++){
+									var b = wave.children[i];
+									if(b.targetScaleY === undefined) continue;
+									var diff = b.targetScaleY - b.scale.y;
+									if(Math.abs(diff) > 0.005){
+											b.scale.y += diff * 0.2;
+											done = false;
+									} else {
+											b.scale.y = b.targetScaleY;
+									}
+							}
+							if(done || !wave.parent) growingTrains.splice(t, 1);
+					}
 			}
 
       // Shared output: master (fallback) → limiter → destination; reverb → limiter
@@ -754,6 +810,7 @@
 									context.decodeAudioData(ev.target.result, function(buffer){
 											currentBuffer = buffer;
 											data = currentBuffer.getChannelData(0);
+											computeNormGain(buffer);   // runs in the background while you draw
 									});
 							};
 							reader.readAsArrayBuffer(file);
@@ -845,12 +902,6 @@
       function drawWave(path){
           if(!data || !currentBuffer || !path) return null;
 
-					// Normalize once per buffer, after drawing has finished
-					if(!currentBuffer.normalized){
-							normalizeBuffer(currentBuffer);
-							currentBuffer.normalized = true;
-					}
-
           var wave = new THREE.Object3D();
           var span = 8;
           var ampScalar = 50;
@@ -868,12 +919,15 @@
                   else if(datum > max) max = datum;
               }
 
-              var height = Math.max(5, (max - min) * ampScalar);
-              var block = new THREE.Mesh(
-                  new THREE.BoxBufferGeometry(depth, height, span),
-                  new THREE.MeshBasicMaterial({ color: 0x00ccff })
-              );
-              block.index = i;
+							var rawHeight = (max - min) * ampScalar;
+							var height = Math.max(5, rawHeight);
+							var block = new THREE.Mesh(
+									new THREE.BoxBufferGeometry(depth, height, span),
+									new THREE.MeshBasicMaterial({ color: 0x00ccff })
+							);
+							block.index = i;
+							block.rawHeight = rawHeight;   // unnormalized height
+							block.baseHeight = height;     // geometry height
               block.position.copy(path.getPointAt(i / numberOfNodes));
               block.lookAt(path.getPointAt((i + 1) / numberOfNodes));
               wave.add(block);
@@ -885,7 +939,9 @@
 
           createTrainBus(wave);
           applyTrainFX(wave);
-
+					
+					computeNormGain(currentBuffer);   // no-op if already measured or in progress
+					applyNormVisual(wave);
           scene.add(wave);
           return wave;
       }
@@ -901,7 +957,10 @@
               block.rotation.copy(src.rotation);
               // Don't inherit the original's hover highlight
               block.material.color.setHex(0x00ccff);
-              block.scale.set(1, 1, 1);
+              block.scale.set(1, src.scale.y, 1);
+							block.rawHeight = src.rawHeight;
+							block.baseHeight = src.baseHeight;
+							block.targetScaleY = src.targetScaleY;
               clone.add(block);
           }
 
@@ -955,6 +1014,7 @@
 
       function animate(){
           requestAnimationFrame(animate);
+					updateGrowingTrains();
           render();
       }
 
@@ -1181,7 +1241,7 @@
               bufferIDs.forEach(function(bufferID){
                   var wav = base64ToArrayBuffer(stateData.buffers[bufferID]);
                   context.decodeAudioData(wav, function(buffer){
-                      decodedBuffers[bufferID] = normalizeBuffer(buffer);
+                      decodedBuffers[bufferID] = buffer;
                       if(--remaining === 0) buildGrainTrains(stateData, decodedBuffers);
                   }, function(error){
                       console.log('Error decoding buffer:', bufferID, error);
