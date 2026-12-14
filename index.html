@@ -752,7 +752,7 @@
 							var reader = new FileReader();
 							reader.onload = function(ev){
 									context.decodeAudioData(ev.target.result, function(buffer){
-											currentBuffer = normalizeBuffer(buffer);
+											currentBuffer = buffer;
 											data = currentBuffer.getChannelData(0);
 									});
 							};
@@ -844,6 +844,12 @@
       // Returns the new train, or null if there's nothing to draw.
       function drawWave(path){
           if(!data || !currentBuffer || !path) return null;
+
+					// Normalize once per buffer, after drawing has finished
+					if(!currentBuffer.normalized){
+							normalizeBuffer(currentBuffer);
+							currentBuffer.normalized = true;
+					}
 
           var wave = new THREE.Object3D();
           var span = 8;
