@@ -138,6 +138,7 @@ function onMouseMove(event){
     if(isTouchInterface) return;
 
     var scaledPointer = getScaledPointer(event);
+    mouseState.lastPointer = scaledPointer;
 
     if(addMode){
         // Don't leave hover voices running while drawing
@@ -260,15 +261,14 @@ function interactWithWave(scaledPointer){
 
 // ---------- Trackpad gestures (move mode) ----------
 
-// Applies to the train being dragged, otherwise the train under the cursor
+// Pinch and rotate apply only to the train being dragged (click held),
+// pivoting around the cursor, the same as moving
 function applyDesktopGesture(scaledPointer, dRotation, scaleFactor){
-    if(!moveMode || isTouchInterface || !scaledPointer) return;
-
-    var wave = (draggedObject && draggedObject.parent) ? draggedObject : firstTrainAt(scaledPointer);
-    if(!wave) return;
+    if(!moveMode || isTouchInterface || !mousePressed) return;
+    if(!draggedObject || !draggedObject.parent || !scaledPointer) return;
 
     var pivot = getInteractionPoint(scaledPointer);
-    if(pivot) transformTrainAbout(wave, pivot, dRotation, scaleFactor);
+    if(pivot) transformTrainAbout(draggedObject, pivot, dRotation, scaleFactor);
 }
 
 // Safari: native pinch and rotate gestures
