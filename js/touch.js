@@ -16,15 +16,11 @@ function getTrainSpread(parent){
     return Math.ceil(highlightRange);
 }
 
-// Revive the existing context instead of replacing it, so train buses stay valid
+// Resume the existing context. Only rebuild if it was closed, so we never
+// create a new context outside a gesture (which iOS would keep suspended).
 function ensureAudioRunning(){
-    if(context.state === 'closed'){
-        rebuildAudioContext();
-    } else if(context.state !== 'running'){
-        context.resume().catch(function(){
-            rebuildAudioContext();
-        });
-    }
+    if(context.state === 'closed') rebuildAudioContext();
+    if(context.state !== 'running') context.resume().catch(function(){});
 }
 
 function stopTouchVoices(touch){
@@ -154,6 +150,7 @@ function onTouchStart(event){
 
 function onTouchMove(event){
     event.preventDefault();
+    if(context.state !== 'running') context.resume().catch(function(){});
 
     for(var i = 0; i < event.changedTouches.length; i++){
         var ct = event.changedTouches[i];
@@ -180,7 +177,7 @@ function onTouchMove(event){
 
 function onTouchEnd(event){
     event.preventDefault();
-    ensureAudioRunning(); // iOS often treats touchend as the unlocking gesture
+    if(context.state !== 'running') context.resume();
 
     for(var i = 0; i < event.changedTouches.length; i++){
         var index = findTouchIndex(event.changedTouches[i].identifier);

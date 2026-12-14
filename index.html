@@ -714,15 +714,10 @@
           isSafari = /AppleWebKit/i.test(ua) && /Safari/i.test(ua) &&
                      !/CriOS|Chrome/i.test(ua) && !/FxiOS|Firefox/i.test(ua);
 
-          document.addEventListener('visibilitychange', function(){
-              if(document.visibilityState !== 'visible') return;
-              if(isSafari){
-                  // Safari can report 'running' while silently disconnected
-                  setTimeout(rebuildAudioContext, 300);
-              } else if(context.state === 'suspended'){
-                  context.resume();
-              }
-          });
+					document.addEventListener('visibilitychange', function(){
+							if(document.visibilityState !== 'visible') return;
+							if(context.state !== 'running') context.resume().catch(function(){});
+					});
 
 					fileInput.addEventListener('change', function(){
 							var file = this.files[0];
