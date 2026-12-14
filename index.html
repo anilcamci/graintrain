@@ -310,19 +310,19 @@
 
       // Filter, reverb and volume share one pattern: slider-space offsets,
       // applied to each train's audio chain by applyTrainFX()
-      function onFXSlider(slider, offsetKey, getGlobal, setGlobal){
-          var v = parseFloat(slider.value);
-          if(localMode){
-              getActiveTouchedParents().forEach(function(wave){
-                  wave.params[offsetKey] = v - getGlobal();
-                  applyTrainFX(wave);
-              });
-          } else {
-              setGlobal(v);
-              getTrains().forEach(applyTrainFX);
-              updateGlobalMarkers();
-          }
-      }
+			function onFXSlider(slider, offsetKey, getGlobal, setGlobal){
+					var v = parseFloat(slider.value);
+					if(localMode){
+							getActiveTouchedParents().forEach(function(wave){
+									wave.params[offsetKey] = v - getGlobal();
+									applyTrainFX(wave, true);
+							});
+					} else {
+							setGlobal(v);
+							getTrains().forEach(function(wave){ applyTrainFX(wave, true); });
+							updateGlobalMarkers();
+					}
+			}
 
       filterSlider.oninput = function(){
           onFXSlider(filterSlider, 'filterOffset',
@@ -392,25 +392,41 @@
           wave.trainWet.connect(reverb);
       }
 
-      // The single place where filter, reverb and volume curves are applied
-      function applyTrainFX(wave){
-          if(!wave.trainFilter) return;
-          var p = wave.params || {};
+			// Set an AudioParam instantly, or glide to it to avoid zipper noise
+			function setParam(param, value, smooth){
+					var now = context.currentTime;
+					if(smooth){
+							// Glides from the current value; repeated calls while dragging
+							// just retarget the glide
+							param.setTargetAtTime(value, now, 0.02);
+					} else {
+							param.cancelScheduledValues(now);
+							param.setValueAtTime(value, now);
+					}
+			}
 
-          var f = clamp(globalFilterValue + (p.filterOffset || 0), 0, 100);
-          wave.trainFilter.frequency.value = logarithmicSlider(100 - f);
+			// The single place where filter, reverb, volume and normalization are applied.
+			// smooth = true when driven by a slider, false when building a train.
+			function applyTrainFX(wave, smooth){
+					if(!wave.trainFilter) return;
+					var p = wave.params || {};
+					smooth = smooth === true;
 
-          // Dry stays full to 50%, then fades out; wet rises linearly
-          var r = clamp(globalReverbValue + (p.reverbOffset || 0), 0, 100) / 100;
-          wave.trainDry.gain.value = r <= 0.5 ? 1 : 1 - ((r - 0.5) * 2);
-          wave.trainWet.gain.value = r;
+					var f = clamp(globalFilterValue + (p.filterOffset || 0), 0, 100);
+					setParam(wave.trainFilter.frequency, logarithmicSlider(100 - f), smooth);
 
-          var v = clamp(globalVolumeSliderValue + (p.volumeOffset || 0), 0, 100);
-          wave.trainVolume.gain.value = Math.pow(v / 100, 2) / 3;
+					// Dry stays full to 50%, then fades out; wet rises linearly
+					var r = clamp(globalReverbValue + (p.reverbOffset || 0), 0, 100) / 100;
+					setParam(wave.trainDry.gain, r <= 0.5 ? 1 : 1 - ((r - 0.5) * 2), smooth);
+					setParam(wave.trainWet.gain, r, smooth);
+
+					var v = clamp(globalVolumeSliderValue + (p.volumeOffset || 0), 0, 100);
+					setParam(wave.trainVolume.gain, Math.pow(v / 100, 2) / 3, smooth);
 
 					// Non-destructive normalization (1 until the peak has been measured)
-    			wave.bus.gain.value = wave.buffer.normGain !== undefined ? wave.buffer.normGain : 1;
-      }
+					var norm = wave.buffer.normGain !== undefined ? wave.buffer.normGain : 1;
+					setParam(wave.bus.gain, norm, smooth);
+			}
 
       function defaultParams(){
           return {
@@ -716,7 +732,7 @@
 							// Update any trains already drawn with this buffer
 							getTrains().forEach(function(wave){
 									if(wave.buffer === buffer){
-											applyTrainFX(wave);
+											applyTrainFX(wave, true);
 											applyNormVisual(wave);
 									}
 							});
